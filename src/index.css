@@ -8,6 +8,7 @@ html, body, #root {
 }
 
 body {
+  background: #14151a; /* matches bg-app, so there's no white flash before the loader mounts */
   font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
 }
 

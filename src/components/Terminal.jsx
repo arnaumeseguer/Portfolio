@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { getNode, sortedNames, expandAncestors } from '../utils/fsHelpers'
 
+const COMMANDS = ['cat', 'cd', 'clear', 'help', 'ls']
+// what each command's argument completes to (commands not listed take no argument)
+const ARG_KINDS = { cd: 'dir', cat: 'file' }
+
 export default function Terminal({ fsRoot, currentPath, setCurrentPath, setExpandedPaths, onCatFile }) {
   const [lines, setLines] = useState([
     { text: "Welcome. Type 'help' to see available commands.", cls: 'text-dim' },
@@ -10,6 +14,7 @@ export default function Terminal({ fsRoot, currentPath, setCurrentPath, setExpan
   const historyRef = useRef([])
   const outputRef = useRef(null)
   const inputRef = useRef(null)
+  const lastTabRef = useRef(null) // input at the last ambiguous Tab, for "press Tab twice to list"
 
   useEffect(() => {
     outputRef.current?.scrollTo({ top: outputRef.current.scrollHeight })
@@ -28,7 +33,9 @@ export default function Terminal({ fsRoot, currentPath, setCurrentPath, setExpan
     const trimmed = raw.trim()
     if (!trimmed) return
 
-    const [cmd, arg] = trimmed.split(/\s+/)
+    const [cmd, rawArg] = trimmed.split(/\s+/)
+    // tab completion appends '/' to folders, so accept "cd projects/"
+    const arg = rawArg && rawArg !== '/' ? rawArg.replace(/\/+$/, '') : rawArg
     const dirNode = getNode(fsRoot, currentPath)
 
     switch (cmd) {
@@ -90,7 +97,70 @@ export default function Terminal({ fsRoot, currentPath, setCurrentPath, setExpan
     }
   }
 
+  function complete() {
+    const tokens = input.split(/\s+/)
+    const leading = input.match(/^\s*/)[0]
+    let candidates
+    let partial
+    let before
+
+    if (tokens.filter(Boolean).length <= 1 && !/\s$/.test(input)) {
+      // completing the command name
+      partial = input.trim()
+      before = leading
+      candidates = COMMANDS.filter((c) => c.startsWith(partial)).map((c) => ({ text: c, suffix: ' ' }))
+    } else {
+      const cmd = tokens.find(Boolean)
+      const dirNode = getNode(fsRoot, currentPath)
+      partial = /\s$/.test(input) ? '' : tokens[tokens.length - 1]
+      before = input.slice(0, input.length - partial.length)
+      if (!ARG_KINDS[cmd] || !dirNode.children) return
+      candidates = sortedNames(dirNode)
+        .filter((n) => n.startsWith(partial))
+        .map((n) => ({ name: n, isDir: dirNode.children[n].type === 'dir' }))
+        .filter(({ isDir }) => (ARG_KINDS[cmd] === 'dir' ? isDir : !isDir))
+        .map(({ name, isDir }) => ({ text: name, suffix: isDir ? '/' : ' ' }))
+    }
+
+    if (!candidates.length) {
+      lastTabRef.current = null
+      return
+    }
+    if (candidates.length === 1) {
+      setInput(before + candidates[0].text + candidates[0].suffix)
+      lastTabRef.current = null
+      return
+    }
+
+    // several matches: extend to the longest common prefix, list them on a second Tab
+    const prefix = candidates.reduce((acc, { text }) => {
+      let i = 0
+      while (i < acc.length && i < text.length && acc[i] === text[i]) i++
+      return acc.slice(0, i)
+    }, candidates[0].text)
+
+    if (prefix.length > partial.length) {
+      setInput(before + prefix)
+      lastTabRef.current = before + prefix
+    } else if (lastTabRef.current === input) {
+      setLines((prev) => [
+        ...prev,
+        { text: `guest@portfolio:${promptPath()}$ ${input}` },
+        { text: candidates.map((c) => c.text + (c.suffix === '/' ? '/' : '')).join('   ') },
+      ])
+      lastTabRef.current = null
+    } else {
+      lastTabRef.current = input
+    }
+  }
+
   function handleKeyDown(e) {
+    if (e.key === 'Tab') {
+      e.preventDefault()
+      complete()
+      return
+    }
+    lastTabRef.current = null
     if (e.key === 'Enter') {
       run(input)
       if (input.trim()) historyRef.current.push(input)
