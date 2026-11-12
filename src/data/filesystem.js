@@ -4,6 +4,12 @@
 export const fsRoot = {
   type: 'dir',
   children: {
+    // kind: 'game' makes the editor render the game instead of text content.
+    'game.world': {
+      type: 'file',
+      kind: 'game',
+    },
+
     'README.md': {
       type: 'file',
       content: `Hi, I'm [Your Name] 👋

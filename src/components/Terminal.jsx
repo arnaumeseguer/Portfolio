@@ -5,7 +5,7 @@ const COMMANDS = ['cat', 'cd', 'clear', 'help', 'ls']
 // what each command's argument completes to (commands not listed take no argument)
 const ARG_KINDS = { cd: 'dir', cat: 'file' }
 
-export default function Terminal({ fsRoot, currentPath, setCurrentPath, setExpandedPaths, onCatFile }) {
+export default function Terminal({ fsRoot, currentPath, setCurrentPath, setExpandedPaths, onCatFile, onOpenFile }) {
   const [lines, setLines] = useState([
     { text: "Welcome. Type 'help' to see available commands.", cls: 'text-dim' },
   ])
@@ -80,6 +80,10 @@ export default function Terminal({ fsRoot, currentPath, setCurrentPath, setExpan
           print(`cat: ${arg}: No such file or directory`, 'text-rust')
         } else if (target.type === 'dir') {
           print(`cat: ${arg}: Is a directory`, 'text-rust')
+        } else if (target.kind === 'game') {
+          // not text — open it in the editor instead of a popup
+          onOpenFile([...currentPath, arg])
+          print(`${arg} isn't text — opened it in the editor.`, 'text-dim')
         } else {
           onCatFile(arg, target.content)
           print(`Opened ${arg} in a new window.`, 'text-dim')

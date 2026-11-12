@@ -7,8 +7,8 @@ const WORDS = [
 ]
 
 const C = {
-  bg: '#1b1c22',
-  star: 'rgba(255,255,255,0.22)',
+  bg: '#000000',
+  star: '#ffffff',
   ink: '#d7dae0',
   dim: '#767b8a',
   faint: '#454854',
@@ -350,7 +350,7 @@ export default function GamePane() {
 
       if (g.state === 'ready') {
         centerText([
-          ['shoot the placeholders', `700 22px ${FONT}`, C.gold],
+          ['site under construction', `700 22px ${FONT}`, C.gold],
           ['click here, then press space to start', `400 13px ${FONT}`, C.dim],
           ['←/→ or A/D move · space shoot · P pause', `400 12px ${FONT}`, C.faint],
         ])

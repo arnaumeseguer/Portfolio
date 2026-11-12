@@ -1,10 +1,6 @@
 import GamePane from './GamePane'
-
-function getContent(fsRoot, pathArr) {
-  let node = fsRoot
-  for (const seg of pathArr) node = node.children[seg]
-  return node.content
-}
+import LandingPage from './LandingPage'
+import { getNode } from '../utils/fsHelpers'
 
 function FileView({ content }) {
   const lines = content.split('\n')
@@ -20,16 +16,23 @@ function FileView({ content }) {
   )
 }
 
-export default function EditorPane({ activeTab, tabs, fsRoot }) {
-  const isGame = activeTab === 'game'
+export default function EditorPane({ activeTab, tabs, fsRoot, onOpenFile }) {
   const tab = tabs.find((t) => t.id === activeTab)
+  const gameTab = tabs.find((t) => getNode(fsRoot, t.path)?.kind === 'game')
+  const showingGame = Boolean(gameTab) && gameTab.id === activeTab
 
   return (
     <div className="flex-1 overflow-auto bg-editor relative">
-      <div className={isGame ? 'block h-full' : 'hidden'}>
-        <GamePane />
-      </div>
-      {!isGame && tab && <FileView content={getContent(fsRoot, tab.path)} />}
+      {/* The game stays mounted while its tab is open (so switching tabs keeps your run),
+          and unmounts when the tab is closed, which resets it. */}
+      {gameTab && (
+        <div className={showingGame ? 'block h-full' : 'hidden'}>
+          <GamePane />
+        </div>
+      )}
+      {tab && !showingGame && <FileView content={getNode(fsRoot, tab.path)?.content ?? ''} />}
+      {/* nothing open: the landing page (hero / whoami / contact) over the grid */}
+      {!tab && <LandingPage onOpenFile={onOpenFile} />}
     </div>
   )
 }

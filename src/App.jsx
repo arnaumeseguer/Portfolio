@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Menu } from 'lucide-react'
 import { fsRoot } from './data/filesystem'
 import Sidebar from './components/Sidebar'
@@ -9,11 +9,25 @@ import FloatingWindow from './components/FloatingWindow'
 
 export default function App() {
   const [expandedPaths, setExpandedPaths] = useState(new Set())
+  // Nothing open on first load, so visitors land on the landing page.
   const [tabs, setTabs] = useState([])
-  const [activeTab, setActiveTab] = useState('game')
+  const [activeTab, setActiveTab] = useState(null) // null = nothing open → landing page
   const [currentPath, setCurrentPath] = useState([])
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [windows, setWindows] = useState([]) // {id, title, content, x, y, z}
+
+  // Ctrl/Cmd+B folds the sidebar, like VS Code.
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        setSidebarCollapsed((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   function toggleFolder(path) {
     setExpandedPaths((prev) => {
@@ -33,13 +47,13 @@ export default function App() {
   }
 
   function closeTab(id) {
-    setTabs((prev) => {
-      const remaining = prev.filter((t) => t.id !== id)
-      if (activeTab === id) {
-        setActiveTab(remaining.length ? remaining[remaining.length - 1].id : 'game')
-      }
-      return remaining
-    })
+    const idx = tabs.findIndex((t) => t.id === id)
+    const remaining = tabs.filter((t) => t.id !== id)
+    setTabs(remaining)
+    if (activeTab === id) {
+      // focus the neighbouring tab, or fall back to the empty grid
+      setActiveTab(remaining.length ? remaining[Math.min(idx, remaining.length - 1)].id : null)
+    }
   }
 
   function openWindow(filename, content) {
@@ -79,12 +93,14 @@ export default function App() {
         onToggle={toggleFolder}
         onOpenFile={openFile}
         mobileOpen={mobileOpen}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={() => setSidebarCollapsed((v) => !v)}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
         <div className="flex-1 flex flex-col min-h-0">
           <TabBar tabs={tabs} activeTab={activeTab} onSelect={setActiveTab} onClose={closeTab} />
-          <EditorPane activeTab={activeTab} tabs={tabs} fsRoot={fsRoot} />
+          <EditorPane activeTab={activeTab} tabs={tabs} fsRoot={fsRoot} onOpenFile={openFile} />
         </div>
         <Terminal
           fsRoot={fsRoot}
@@ -92,6 +108,7 @@ export default function App() {
           setCurrentPath={setCurrentPath}
           setExpandedPaths={setExpandedPaths}
           onCatFile={openWindow}
+          onOpenFile={openFile}
         />
       </div>
 

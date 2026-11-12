@@ -1,4 +1,4 @@
-import { Folder, FolderOpen, FileText, FileJson, File } from 'lucide-react'
+import { Folder, FolderOpen, FileText, FileJson, File, Gamepad2 } from 'lucide-react'
 
 // lucide-react doesn't ship a dedicated "PDF logo" glyph, so .pdf reuses the
 // document icon in red — the same shape+color convention most file
@@ -17,6 +17,8 @@ export function getIcon(name, isDir, isOpen) {
       return { Icon: FileText, className: 'text-dim' }
     case 'pdf':
       return { Icon: FileText, className: 'text-rust' }
+    case 'world':
+      return { Icon: Gamepad2, className: 'text-gold' }
     default:
       return { Icon: File, className: 'text-dim' }
   }

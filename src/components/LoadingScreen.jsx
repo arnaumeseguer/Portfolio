@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
 // Purely cosmetic: the "load" is a random duration, not real progress.
-const MIN_MS = 1300
-const MAX_MS = 2700
+const MIN_MS = 2300
+const MAX_MS = 3500
 const HOLD_MS = 180 // pause at 100% before fading
 const FADE_MS = 550
 
@@ -75,7 +75,8 @@ export default function LoadingScreen({ onDone }) {
       aria-valuemax={100}
       aria-valuenow={pct}
     >
-      <div className="w-[min(420px,calc(100vw-32px))] text-[12.5px]">
+      <div className="bg-grid" aria-hidden="true" />
+      <div className="relative w-[min(420px,calc(100vw-32px))] text-[12.5px]">
         <div className="mb-4 text-[13px]">
           <span className="text-sage">guest@portfolio</span>
           <span className="text-dim">:~$ </span>

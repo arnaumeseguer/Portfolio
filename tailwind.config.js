@@ -4,11 +4,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        app: '#14151a',
-        sidebar: '#17181d',
-        editor: '#1b1c22',
-        terminal: '#0c0d10',
-        tab: '#131419',
+        app: '#000000',
+        sidebar: '#000000',
+        editor: '#000000',
+        terminal: '#000000',
+        tab: '#000000',
         border: '#26272f',
         ink: '#d7dae0',
         dim: '#767b8a',
