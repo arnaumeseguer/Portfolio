@@ -62,9 +62,13 @@ function projectFile(p, lang) {
   return file(parts.join('\n\n'))
 }
 
+// Id of a project's card in the Home tab.
+export const projectId = (p) => `project-${p.file.replace(/\.md$/, '')}`
+
 // Besides its text, each file says how the simple view shows it:
-//   label  the name without extension, in the visitor's language
-//   view   which page of components/SimplePage.jsx draws it
+//   label    the name without extension, in the visitor's language
+//   section  it's already in the Home tab, under this id: the menu takes the visitor there
+//   view     it isn't, so this page of components/SimplePage.jsx shows it in a tab
 // The simple view lists them in this order; the code view sorts them by name.
 export function buildFs(lang) {
   const t = ui[lang]
@@ -73,7 +77,7 @@ export function buildFs(lang) {
   const projectFiles = {}
   for (const p of projects) {
     const name = pick(p.name, lang)
-    projectFiles[p.file] = { ...projectFile(p, lang), label: name, view: 'project', project: p }
+    projectFiles[p.file] = { ...projectFile(p, lang), label: name, section: projectId(p) }
     if (p.demo) {
       // kind: 'browser' makes the editor show the site itself.
       projectFiles[webFile(p)] = {
@@ -101,10 +105,10 @@ export function buildFs(lang) {
 
   const children = {
     projects: { type: 'dir', label: t.projects, children: projectFiles },
-    'about.md': { ...file(about), label: t.about, view: 'about' },
-    'experience.md': { ...file(experience), label: t.experience, view: 'experience' },
-    'skills.json': { ...file(`{\n${skills}\n}`), label: t.skills, view: 'skills' },
-    'contact.txt': { ...file(contact), label: t.contact, view: 'contact' },
+    'about.md': { ...file(about), label: t.about, section: 'about' },
+    'experience.md': { ...file(experience), label: t.experience, section: 'experience' },
+    'skills.json': { ...file(`{\n${skills}\n}`), label: t.skills, section: 'skills' },
+    'contact.txt': { ...file(contact), label: t.contact, section: 'contact' },
   }
 
   if (profile.cvUrl) {

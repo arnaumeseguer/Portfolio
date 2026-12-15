@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Home, Menu, X } from 'lucide-react'
+import Hint, { useHint } from './Hint'
 import { getIcon } from '../utils/fileIcons'
 import { LANGS, useLanguage } from '../i18n'
 import { getNode } from '../utils/fsHelpers'
@@ -17,7 +18,7 @@ function Tab({ active, onSelect, icon, label, children }) {
     <div
       ref={ref}
       className={`flex shrink-0 items-center whitespace-nowrap border-r border-border text-[12.5px] ${
-        active ? 'bg-[#1b1c22] text-ink shadow-[inset_0_2px_0_#d8a657]' : 'text-dim hover:text-ink'
+        active ? 'bg-[#1b1c22] text-ink shadow-[inset_0_2px_0_#f08a00]' : 'text-dim hover:text-ink'
       }`}
     >
       <button
@@ -60,9 +61,10 @@ function LanguageSwitcher() {
 // (always there, it's the landing page), the open files, the view and the language.
 export default function TabBar({ fsRoot, tabs, activeTab, onSelect, onClose, onOpenMenu }) {
   const { t } = useLanguage()
-  const { simple } = useView()
+  const { simple, setSimple } = useView()
+  const [hintPending, dismissHint] = useHint('portfolio-code-hint')
   return (
-    <div className="flex min-h-[37px] shrink-0 border-b border-border bg-tab">
+    <div className="relative flex min-h-[37px] shrink-0 border-b border-border bg-tab">
       <button
         type="button"
         className="flex items-center border-r border-border px-3 text-dim hover:text-ink md:hidden"
@@ -105,7 +107,21 @@ export default function TabBar({ fsRoot, tabs, activeTab, onSelect, onClose, onO
         })}
       </nav>
 
-      <ViewToggle className="hidden border-l border-border px-3 md:flex" />
+      {/* On big screens this wrapper lets the bubble sit right under the button. On small ones the
+          button is inside the menu, so the bubble points at the menu instead. */}
+      <div className="flex md:relative">
+        <ViewToggle className="hidden border-l border-border px-3 md:flex" />
+        {simple && activeTab === null && hintPending && (
+          <Hint
+            text={t.codeHint}
+            closeLabel={t.closeHint}
+            onOpen={() => setSimple(false)}
+            onClose={dismissHint}
+            className="left-2 top-full mt-2.5 w-max md:left-auto md:right-0"
+            arrow="-top-1 left-[11px] md:left-auto md:right-[60px]"
+          />
+        )}
+      </div>
       <LanguageSwitcher />
     </div>
   )

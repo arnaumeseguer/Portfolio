@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { buildFs } from './data/filesystem'
 import { useLanguage } from './i18n'
 import { useView } from './view'
@@ -8,6 +8,7 @@ import EditorPane from './components/EditorPane'
 import Terminal from './components/Terminal'
 import FloatingWindow from './components/FloatingWindow'
 import { getNode } from './utils/fsHelpers'
+import { wakeServers } from './utils/wakeServers'
 
 export default function App() {
   const { lang } = useLanguage()
@@ -21,6 +22,11 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [windows, setWindows] = useState([]) // {id, title, path, x, y, z}
+  // Where Home has to scroll to: { section }, a new object each time.
+  const [goTo, setGoTo] = useState(null)
+
+  // Free servers take a while to wake up, so they're called as soon as the site opens.
+  useEffect(wakeServers, [])
 
   // Ctrl/Cmd+B folds the sidebar, like VS Code.
   useEffect(() => {
@@ -39,6 +45,22 @@ export default function App() {
     if (simple) setExpandedPaths((prev) => new Set(prev).add('projects'))
   }, [simple])
 
+  // In the simple view, the files that are already in Home (`section` in filesystem.js) don't
+  // have a tab. When changing to it, theirs close, and if one was in front, Home takes its place
+  // at that point. Layout effect: it happens before the browser paints, so nothing flashes.
+  useLayoutEffect(() => {
+    if (!simple) return
+    const sectionOf = (t) => getNode(fsRoot, t.path)?.section
+    setTabs(tabs.filter((t) => !sectionOf(t)))
+    const active = tabs.find((t) => t.id === activeTab)
+    if (active && sectionOf(active)) goHome(sectionOf(active))
+  }, [simple]) // only when the view changes: after that, openFile takes care of it
+
+  function goHome(section) {
+    setActiveTab(null)
+    setGoTo({ section })
+  }
+
   function toggleFolder(path) {
     setExpandedPaths((prev) => {
       const next = new Set(prev)
@@ -48,11 +70,16 @@ export default function App() {
   }
 
   function openFile(pathArr) {
-    const id = pathArr.join('/')
-    setTabs((prev) =>
-      prev.find((t) => t.id === id) ? prev : [...prev, { id, label: pathArr[pathArr.length - 1], path: pathArr }]
-    )
-    setActiveTab(id)
+    const section = simple && getNode(fsRoot, pathArr)?.section
+    if (section) {
+      goHome(section)
+    } else {
+      const id = pathArr.join('/')
+      setTabs((prev) =>
+        prev.some((t) => t.id === id) ? prev : [...prev, { id, label: pathArr[pathArr.length - 1], path: pathArr }]
+      )
+      setActiveTab(id)
+    }
     setMobileOpen(false)
   }
 
@@ -117,7 +144,14 @@ export default function App() {
             onClose={closeTab}
             onOpenMenu={() => setMobileOpen(true)}
           />
-          <EditorPane activeTab={activeTab} tabs={tabs} fsRoot={fsRoot} onOpenFile={openFile} />
+          <EditorPane
+            activeTab={activeTab}
+            tabs={tabs}
+            fsRoot={fsRoot}
+            onOpenFile={openFile}
+            goTo={goTo}
+            onArrived={() => setGoTo(null)}
+          />
         </div>
         <Terminal
           fsRoot={fsRoot}

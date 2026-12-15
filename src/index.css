@@ -9,12 +9,21 @@ html, body, #root {
 
 body {
   background: #000000; /* matches bg-app, so there's no white flash before the loader mounts */
-  font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+  font-family: 'Fira Code', Consolas, 'Courier New', monospace;
 }
 
 /* The simple view swaps the programmer's font for an everyday one (see view.jsx). */
 html[data-view='simple'] body {
   font-family: 'Instrument Sans', system-ui, sans-serif;
+}
+
+/* A project card that the menu has just taken the visitor to */
+.lit {
+  animation: lit 2s ease-out;
+}
+@keyframes lit {
+  0%, 60% { box-shadow: 0 0 0 2px theme('colors.gold'); }
+  100% { box-shadow: 0 0 0 2px transparent; }
 }
 
 /* Grid behind the loading screen and the Home tab. The lines are drawn in GridBackground.jsx;

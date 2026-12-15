@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, X } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
+import Hint, { useHint } from './Hint'
 import { landing } from '../data/landing'
 import { profile } from '../data/profile'
 import { LANGS, useLanguage } from '../i18n'
@@ -9,31 +10,6 @@ import { getNode, sortedNames, expandAncestors, resolvePath } from '../utils/fsH
 const COMMANDS = ['cat', 'cd', 'clear', 'help', 'lang', 'ls', 'open', 'whoami']
 // what each command's argument completes to (commands not listed take no argument)
 const ARG_KINDS = { cd: 'dir', ls: 'dir', cat: 'file', open: 'file' }
-
-const HINT_KEY = 'portfolio-terminal-hint'
-
-function hintSeen() {
-  try {
-    return localStorage.getItem(HINT_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-// Little bubble pointing at the button that unfolds the terminal.
-function TerminalHint({ text, closeLabel, onOpen, onClose }) {
-  return (
-    <div className="absolute bottom-full right-2 z-10 mb-2.5 flex items-center rounded bg-gold text-black shadow-lg">
-      <button type="button" className="py-2 pl-3 pr-1.5 text-[13px] font-semibold" onClick={onOpen}>
-        {text}
-      </button>
-      <button type="button" className="mr-1 rounded p-1.5 hover:bg-black/15" aria-label={closeLabel} onClick={onClose}>
-        <X size={13} />
-      </button>
-      <span className="absolute -bottom-1 right-[9px] h-2.5 w-2.5 rotate-45 bg-gold" aria-hidden="true" />
-    </div>
-  )
-}
 
 export default function Terminal({
   fsRoot,
@@ -49,7 +25,8 @@ export default function Terminal({
   // `key` lines are looked up when drawn, so the welcome follows the language
   const [lines, setLines] = useState([{ key: 'welcome', cls: 'text-dim' }])
   const [open, setOpen] = useState(false) // folded until the visitor opens it
-  const [hintDone, setHintDone] = useState(hintSeen)
+  // Once the terminal has been opened or the hint closed, it never comes back.
+  const [hintPending, dismissHint] = useHint('portfolio-terminal-hint')
   const [input, setInput] = useState('')
   const [historyIdx, setHistoryIdx] = useState(0)
   const historyRef = useRef([])
@@ -65,16 +42,6 @@ export default function Terminal({
   useEffect(() => {
     if (simple) setOpen(false)
   }, [simple])
-
-  // Once the terminal has been opened or the hint closed, it never comes back.
-  function dismissHint() {
-    setHintDone(true)
-    try {
-      localStorage.setItem(HINT_KEY, '1')
-    } catch {
-      /* storage unavailable: the hint shows again on the next visit */
-    }
-  }
 
   function toggle(e) {
     e.stopPropagation()
@@ -282,8 +249,15 @@ export default function Terminal({
       className={`${open ? 'h-[210px]' : ''} relative shrink-0 flex flex-col font-mono bg-terminal border-t border-border`}
       onClick={() => inputRef.current?.focus()}
     >
-      {showHint && !open && !hintDone && (
-        <TerminalHint text={t.terminalHint} closeLabel={t.closeHint} onOpen={toggle} onClose={dismissHint} />
+      {showHint && !open && hintPending && (
+        <Hint
+          text={t.terminalHint}
+          closeLabel={t.closeHint}
+          onOpen={toggle}
+          onClose={dismissHint}
+          className="bottom-full right-2 mb-2.5"
+          arrow="-bottom-1 right-[9px]"
+        />
       )}
       <button
         type="button"

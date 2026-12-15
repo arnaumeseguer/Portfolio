@@ -13,13 +13,13 @@ const C = {
   ink: '#d7dae0',
   dim: '#767b8a',
   faint: '#454854',
-  gold: '#d8a657',
+  gold: '#f08a00',
   sage: '#8fb996',
   sky: '#7aa2c7',
   rust: '#e0645a',
 }
 const ROW_COLORS = [C.rust, C.gold, C.sage, C.sky, C.ink]
-const FONT = '"JetBrains Mono", "Fira Code", Consolas, monospace'
+const FONT = '"Fira Code", Consolas, monospace'
 const WORD_FONT = `600 13px ${FONT}`
 const WORD_H = 16
 const PLAYER_W = 26

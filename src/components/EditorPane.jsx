@@ -4,33 +4,37 @@ import LandingPage from './LandingPage'
 import SimplePage from './SimplePage'
 import { getNode } from '../utils/fsHelpers'
 import { linkify } from '../utils/linkify'
+import { useScrollMemory } from '../utils/useScrollMemory'
 import { useView } from '../view'
 
-function FileView({ content }) {
+function FileView({ id, content }) {
   const lines = content.split('\n')
+  const scrollRef = useScrollMemory(`code:${id}`)
   return (
     // One row per line, so the numbers stay aligned when a long line wraps.
-    <div className="relative min-h-full py-3.5 text-[13.5px] leading-6">
-      <div className="absolute inset-y-0 left-0 w-11 border-r border-border" aria-hidden="true" />
-      {lines.map((line, i) => (
-        <div key={i} className="relative flex">
-          <span className="w-11 shrink-0 select-none pr-2.5 text-right text-faint" aria-hidden="true">
-            {i + 1}
-          </span>
-          <span
-            className={`min-w-0 max-w-[90ch] flex-1 whitespace-pre-wrap break-words px-4 ${
-              line.startsWith('#') ? 'font-semibold text-gold' : line.startsWith('>') ? 'text-dim' : ''
-            }`}
-          >
-            {line ? linkify(line) : '\u00a0'}
-          </span>
-        </div>
-      ))}
+    <div ref={scrollRef} className="h-full overflow-y-auto">
+      <div className="relative min-h-full py-3.5 text-[13.5px] leading-6">
+        <div className="absolute inset-y-0 left-0 w-11 border-r border-border" aria-hidden="true" />
+        {lines.map((line, i) => (
+          <div key={i} className="relative flex">
+            <span className="w-11 shrink-0 select-none pr-2.5 text-right text-faint" aria-hidden="true">
+              {i + 1}
+            </span>
+            <span
+              className={`min-w-0 max-w-[90ch] flex-1 whitespace-pre-wrap break-words px-4 ${
+                line.startsWith('#') ? 'font-semibold text-gold' : line.startsWith('>') ? 'text-dim' : ''
+              }`}
+            >
+              {line ? linkify(line) : '\u00a0'}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
 
-export default function EditorPane({ activeTab, tabs, fsRoot, onOpenFile }) {
+export default function EditorPane({ activeTab, tabs, fsRoot, onOpenFile, goTo, onArrived }) {
   const { simple } = useView()
   const tab = tabs.find((t) => t.id === activeTab)
   const node = tab && getNode(fsRoot, tab.path)
@@ -58,12 +62,10 @@ export default function EditorPane({ activeTab, tabs, fsRoot, onOpenFile }) {
             </div>
           )
         })}
-      {node && !node.kind && simple && (
-        <SimplePage key={tab.id} view={node.view} project={node.project} onOpenFile={onOpenFile} />
-      )}
-      {node && !node.kind && !simple && <FileView content={node.content} />}
+      {node?.view && simple && <SimplePage key={tab.id} id={`simple:${tab.id}`} view={node.view} />}
+      {node && !node.kind && !simple && <FileView key={tab.id} id={tab.id} content={node.content} />}
       {/* Home tab: the landing page over the grid */}
-      {!tab && <LandingPage onOpenFile={onOpenFile} />}
+      {!tab && <LandingPage onOpenFile={onOpenFile} target={goTo} onReached={onArrived} />}
     </div>
   )
 }

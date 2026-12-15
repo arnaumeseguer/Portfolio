@@ -1,58 +1,66 @@
-import { useRef } from 'react'
 import { Download, Gamepad2, Mail } from 'lucide-react'
 import GridBackground from './GridBackground'
-import { AboutSection, ContactSection, ExperienceSection, PRIMARY, ProjectsSection, SECONDARY } from './sections'
+import {
+  AboutSection,
+  ContactSection,
+  ExperienceSection,
+  PAGE,
+  PRIMARY,
+  ProjectsSection,
+  SECONDARY,
+  SkillsSection,
+} from './sections'
 import { landing } from '../data/landing'
 import { profile } from '../data/profile'
 import { useLanguage } from '../i18n'
+import { scrollToSection, useScrollMemory } from '../utils/useScrollMemory'
 import { useView } from '../view'
 
-export default function LandingPage({ onOpenFile }) {
-  const scrollRef = useRef(null)
+// Buttons of the first screen: a bit bigger on big windows.
+const BIG = 'xl:px-5 xl:py-3 xl:text-[15px]'
+
+// `target` asks to go to one of its sections or projects; `onReached` tells it's been done.
+export default function LandingPage({ onOpenFile, target, onReached }) {
+  const scrollRef = useScrollMemory('home', target, onReached)
   const { lang, t } = useLanguage()
   const { simple, setSimple } = useView()
   const text = landing[lang]
 
-  function scrollTo(id) {
-    const root = scrollRef.current
-    const el = root?.querySelector(`#${id}`)
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (el) root.scrollTo({ top: el.offsetTop, behavior: reduced ? 'auto' : 'smooth' })
-  }
+  const scrollTo = (id) => scrollToSection(scrollRef.current, id)
 
   return (
     <div className="absolute inset-0 overflow-hidden">
       {/* grid stays put; content scrolls over it */}
       <GridBackground className="opacity-60" />
 
-      <div ref={scrollRef} className="relative h-full overflow-y-auto">
+      <div ref={scrollRef} className="relative h-full overflow-y-auto [container-type:inline-size]">
         <section
           id="hero"
-          className="mx-auto flex min-h-[92%] w-full max-w-[860px] flex-col justify-center px-5 py-12 sm:px-10"
+          className={`${PAGE} flex min-h-[96%] flex-col justify-center py-12`}
         >
-          <p className="mb-2 text-[14px] text-gold">{text.greeting}</p>
-          <h1 className="text-[clamp(34px,6.5vw,64px)] font-bold leading-[1.05] tracking-tight text-ink">
+          {/* cqw: sizes follow the width of this pane, not of the whole window */}
+          <h1 className="text-[clamp(38px,9.2cqw,180px)] font-bold leading-[1.05] tracking-tight text-ink">
             {profile.name}
           </h1>
-          <p className="mt-3 text-[clamp(16px,2vw,20px)] text-ink/85">{text.role}</p>
-          <p className="mt-6 max-w-[58ch] text-[15px] leading-relaxed text-ink/85">
+          <p className="mt-[0.6em] text-[clamp(18px,2.3cqw,42px)] text-ink/85">{text.role}</p>
+          <p className="mt-[1.5em] max-w-[58ch] text-[clamp(15px,1.45cqw,25px)] leading-relaxed text-ink/85">
             {simple ? text.taglineSimple : text.tagline}
           </p>
-          <p className="mt-4 text-[14px] text-sage">{text.availability}</p>
+          <p className="mt-[1em] text-[clamp(14px,1.35cqw,22px)] text-sage">{text.availability}</p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button type="button" className={PRIMARY} onClick={() => scrollTo('projects')}>
+          <div className="mt-8 flex flex-wrap gap-3 xl:mt-11">
+            <button type="button" className={`${PRIMARY} ${BIG}`} onClick={() => scrollTo('projects')}>
               {t.seeProjects}
             </button>
             {profile.cvUrl && (
-              <a className={SECONDARY} href={profile.cvUrl} download>
+              <a className={`${SECONDARY} ${BIG}`} href={profile.cvUrl} download>
                 <Download size={15} /> {t.downloadCv}
               </a>
             )}
-            <button type="button" className={SECONDARY} onClick={() => scrollTo('contact')}>
+            <button type="button" className={`${SECONDARY} ${BIG}`} onClick={() => scrollTo('contact')}>
               <Mail size={15} /> {t.getInTouch}
             </button>
-            <button type="button" className={SECONDARY} onClick={() => onOpenFile(['game.world'])}>
+            <button type="button" className={`${SECONDARY} ${BIG}`} onClick={() => onOpenFile(['game.world'])}>
               <Gamepad2 size={15} /> {t.playGame}
             </button>
           </div>
@@ -72,9 +80,13 @@ export default function LandingPage({ onOpenFile }) {
         </section>
 
         <ProjectsSection onOpenFile={onOpenFile} />
-        <AboutSection withSkills />
+        <AboutSection />
         <ExperienceSection />
-        <ContactSection />
+        <SkillsSection />
+        {/* as tall as the pane, so the last sections can also reach the top */}
+        <div className="min-h-full">
+          <ContactSection />
+        </div>
       </div>
     </div>
   )

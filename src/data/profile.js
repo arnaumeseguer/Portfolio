@@ -68,6 +68,7 @@ export const profile = {
 //   highlights  optional list; highlightsTitle changes its heading
 //   plain       optional: the same without technical words, for the simple view
 //   demo        optional address: opens inside the portfolio, as a .web file
+//   wakeUrl     optional: address of a server that sleeps, called once when the site opens
 //   repo        optional address of the code
 export const projects = [
   {
@@ -117,10 +118,11 @@ export const projects = [
     },
     stack: ['Java 25', 'Spring Boot', 'Angular', 'TypeScript', 'PostgreSQL', 'Docker'],
     demo: 'https://erstorage.vercel.app',
+    wakeUrl: 'https://erstorage-api.onrender.com/actuator/health',
     demoNote: {
-      en: 'The server sleeps when nobody uses it, so the first visit can take a minute.',
-      ca: "El servidor s'adorm quan no l'utilitza ningú: la primera visita pot tardar un minut.",
-      es: 'El servidor se duerme cuando nadie lo usa: la primera visita puede tardar un minuto.',
+      en: 'The server sleeps when nobody uses it, so the first visit can take a couple of minutes.',
+      ca: "El servidor s'adorm quan no l'utilitza ningú: la primera visita pot tardar un parell de minuts.",
+      es: 'El servidor se duerme cuando nadie lo usa: la primera visita puede tardar un par de minutos.',
     },
     repo: 'https://github.com/arnaumeseguer/ERStorage',
   },

@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Check, Copy, FileText, Github, Globe } from 'lucide-react'
 import { landing } from '../data/landing'
-import { webFile } from '../data/filesystem'
+import { projectId, webFile } from '../data/filesystem'
 import { profile, projects } from '../data/profile'
 import { useLanguage } from '../i18n'
 import { pick } from '../utils/pick'
 import { useView } from '../view'
 
-// The building blocks of the Home tab. The simple view reuses them, one per page.
+// The building blocks of the Home tab, and of the simple view's own pages.
+
+// Width shared by every block, so their left edges line up. It grows with the pane: 860px at
+// least (or all there is, on small screens), then 88% of it, up to 1560px.
+export const PAGE = 'mx-auto w-full max-w-[max(860px,min(88%,1560px))] px-5 sm:px-10'
 
 const BUTTON = 'inline-flex items-center gap-2 rounded border px-3.5 py-2 text-[13px] transition-colors'
-export const PRIMARY = `${BUTTON} border-gold bg-gold font-semibold text-black hover:bg-[#e6ba74] hover:border-[#e6ba74]`
+export const PRIMARY = `${BUTTON} border-gold bg-gold font-semibold text-black hover:bg-[#ff9f1a] hover:border-[#ff9f1a]`
 export const SECONDARY = `${BUTTON} border-border bg-black/60 text-ink hover:border-dim`
 const LINK = 'text-ink underline decoration-faint underline-offset-4 hover:text-gold hover:decoration-gold'
 
@@ -18,7 +22,7 @@ const LINK = 'text-ink underline decoration-faint underline-offset-4 hover:text-
 function Section({ id, command, title, children }) {
   const { simple } = useView()
   return (
-    <section id={id} className="mx-auto w-full max-w-[860px] px-5 py-14 sm:px-10">
+    <section id={id} className={`${PAGE} py-14`}>
       {!simple && (
         <p className="text-[12.5px]" aria-hidden="true">
           <span className="text-sage">guest@portfolio</span>
@@ -43,11 +47,13 @@ function Tags({ items }) {
   )
 }
 
-function ProjectLinks({ project, onOpenFile, ownPage }) {
+function ProjectLinks({ project, onOpenFile }) {
   const { t } = useLanguage()
   const { simple } = useView()
+  // In the simple view this card is the project's page, so there are no more details to open.
+  if (simple && !project.demo && !project.repo) return null
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className={`flex flex-wrap items-center gap-3 ${project.featured ? '' : 'mt-5'}`}>
       {project.demo && (
         <button type="button" className={PRIMARY} onClick={() => onOpenFile(['projects', webFile(project)])}>
           <Globe size={15} /> {t.liveDemo}
@@ -58,17 +64,16 @@ function ProjectLinks({ project, onOpenFile, ownPage }) {
           <Github size={15} /> {t.sourceCode}
         </a>
       )}
-      {!ownPage && (
+      {!simple && (
         <button type="button" className={SECONDARY} onClick={() => onOpenFile(['projects', project.file])}>
-          <FileText size={15} /> {project.featured && !simple ? project.file : t.details}
+          <FileText size={15} /> {project.featured ? project.file : t.details}
         </button>
       )}
     </div>
   )
 }
 
-// `ownPage` is true when the card is the whole page of a project, in the simple view.
-function FeaturedProject({ project, onOpenFile, ownPage = false }) {
+function FeaturedProject({ project, onOpenFile }) {
   const { lang } = useLanguage()
   const { simple } = useView()
   const name = pick(project.name, lang)
@@ -77,7 +82,10 @@ function FeaturedProject({ project, onOpenFile, ownPage = false }) {
   const highlights = pick(plain || project.highlights, lang)
   const highlightsTitle = !plain && pick(project.highlightsTitle, lang)
   return (
-    <article className="overflow-hidden rounded-md border border-border bg-[#0b0b0e] sm:col-span-2">
+    <article
+      id={projectId(project)}
+      className="scroll-mt-14 overflow-hidden rounded-md border border-border bg-[#0b0b0e] sm:col-span-2"
+    >
       {project.image && (
         <img src={project.image} alt={name} loading="lazy" className="w-full border-b border-border" />
       )}
@@ -113,7 +121,7 @@ function FeaturedProject({ project, onOpenFile, ownPage = false }) {
         <div className="mb-6 mt-6">
           <Tags items={project.stack} />
         </div>
-        <ProjectLinks project={project} onOpenFile={onOpenFile} ownPage={ownPage} />
+        <ProjectLinks project={project} onOpenFile={onOpenFile} />
         {project.demoNote && <p className="mt-3.5 text-[12.5px] text-dim">{pick(project.demoNote, lang)}</p>}
       </div>
     </article>
@@ -124,14 +132,17 @@ function ProjectCard({ project, onOpenFile }) {
   const { lang } = useLanguage()
   const name = pick(project.name, lang)
   return (
-    <article className="flex flex-col overflow-hidden rounded-md border border-border bg-[#0b0b0e]">
+    <article
+      id={projectId(project)}
+      className="flex scroll-mt-14 flex-col overflow-hidden rounded-md border border-border bg-[#0b0b0e]"
+    >
       {project.image && (
         <img src={project.image} alt={name} loading="lazy" className="w-full border-b border-border" />
       )}
       <div className="flex flex-1 flex-col p-5">
         <h3 className="text-[16px] font-bold text-ink">{name}</h3>
         <p className="mb-5 mt-2 text-[13.5px] leading-relaxed text-ink/85">{pick(project.summary, lang)}</p>
-        <div className="mb-5 mt-auto">
+        <div className="mt-auto">
           <Tags items={project.stack} />
         </div>
         <ProjectLinks project={project} onOpenFile={onOpenFile} />
@@ -173,27 +184,11 @@ function CopyButton({ text }) {
   )
 }
 
-function SkillList() {
-  const { t } = useLanguage()
-  return (
-    <dl className="space-y-3.5">
-      {Object.entries(profile.skills).map(([group, items]) => (
-        <div key={group} className="gap-4 sm:flex">
-          <dt className="mb-1.5 w-[130px] shrink-0 text-[13px] text-dim sm:mb-0 sm:pt-0.5">{t.stack[group]}</dt>
-          <dd>
-            <Tags items={items} />
-          </dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 export function ProjectsSection({ onOpenFile }) {
   const { t } = useLanguage()
   return (
     <Section id="projects" command="ls projects" title={t.projects}>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid max-w-[1180px] gap-5 sm:grid-cols-2">
         {projects.map((p) =>
           p.featured ? (
             <FeaturedProject key={p.file} project={p} onOpenFile={onOpenFile} />
@@ -206,15 +201,7 @@ export function ProjectsSection({ onOpenFile }) {
   )
 }
 
-export function ProjectSection({ project, onOpenFile }) {
-  return (
-    <div className="mx-auto w-full max-w-[860px] px-5 py-14 sm:px-10">
-      <FeaturedProject project={project} onOpenFile={onOpenFile} ownPage />
-    </div>
-  )
-}
-
-export function AboutSection({ withSkills = false }) {
+export function AboutSection() {
   const { lang, t } = useLanguage()
   return (
     <Section id="about" command="cat about.md" title={t.about}>
@@ -223,12 +210,6 @@ export function AboutSection({ withSkills = false }) {
           <p key={p}>{p}</p>
         ))}
       </div>
-
-      {withSkills && (
-        <div className="mt-9">
-          <SkillList />
-        </div>
-      )}
     </Section>
   )
 }
@@ -237,7 +218,16 @@ export function SkillsSection() {
   const { t } = useLanguage()
   return (
     <Section id="skills" command="cat skills.json" title={t.skills}>
-      <SkillList />
+      <dl className="space-y-3.5">
+        {Object.entries(profile.skills).map(([group, items]) => (
+          <div key={group} className="gap-4 sm:flex">
+            <dt className="mb-1.5 w-[130px] shrink-0 text-[13px] text-dim sm:mb-0 sm:pt-0.5">{t.stack[group]}</dt>
+            <dd>
+              <Tags items={items} />
+            </dd>
+          </div>
+        ))}
+      </dl>
     </Section>
   )
 }

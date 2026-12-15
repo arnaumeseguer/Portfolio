@@ -1,31 +1,21 @@
+import { useScrollMemory } from '../utils/useScrollMemory'
 import GridBackground from './GridBackground'
-import {
-  AboutSection,
-  ContactSection,
-  ExperienceSection,
-  HowItWorksSection,
-  ProjectSection,
-  SkillsSection,
-} from './sections'
+import { HowItWorksSection } from './sections'
 
 // `view` comes from each file in data/filesystem.js
 const PAGES = {
-  about: AboutSection,
-  contact: ContactSection,
-  experience: ExperienceSection,
   how: HowItWorksSection,
-  project: ProjectSection,
-  skills: SkillsSection,
 }
 
-// The simple view of a file: a designed page, like a piece of the Home tab, instead of its text.
-export default function SimplePage({ view, project, onOpenFile }) {
+// The simple view of a file that isn't in the Home tab: a designed page instead of its text.
+export default function SimplePage({ id, view }) {
   const Page = PAGES[view]
+  const scrollRef = useScrollMemory(id)
   return (
     <div className="absolute inset-0 overflow-hidden">
       <GridBackground className="opacity-60" />
-      <div className="relative h-full overflow-y-auto">
-        <Page project={project} onOpenFile={onOpenFile} />
+      <div ref={scrollRef} className="relative h-full overflow-y-auto">
+        <Page />
       </div>
     </div>
   )

@@ -60,4 +60,6 @@ Replace `public/cv-arnau-meseguer.pdf`.
 - `src/components/GridBackground.jsx`: the moving grid (speed and cell size at the top).
 - `src/components/FloatingWindow.jsx`: the draggable windows that `cat` opens.
 - `src/components/GamePane.jsx`: the invaders game (keyboard and touch).
+- `src/utils/wakeServers.js`: wakes up the demos' sleeping servers (`wakeUrl` in `profile.js`).
+- `src/utils/useScrollMemory.js`: each page reopens at the point where it was left.
 - `src/utils/fileIcons.jsx`: maps file extensions to icons and colors.

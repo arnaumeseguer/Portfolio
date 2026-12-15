@@ -3,7 +3,6 @@
 
 export const landing = {
   en: {
-    greeting: 'hi, my name is',
     role: 'Junior developer, Java and web',
     tagline:
       'I build complete web apps, from the database to the interface. This site is one of them: it’s also a code editor, a terminal and a small game.',
@@ -18,7 +17,6 @@ export const landing = {
     contact: 'Do you have a position that could fit, or just want to say hi? Write to me and I’ll get back to you.',
   },
   ca: {
-    greeting: 'hola, em dic',
     role: 'Programador júnior, Java i web',
     tagline:
       "Faig aplicacions web completes, des de la base de dades fins a la interfície. Esta web n'és una: també és un editor de codi, una terminal i un joc.",
@@ -33,7 +31,6 @@ export const landing = {
     contact: 'Tens una oferta que em pugui encaixar, o només vols saludar? Escriu-me i et contestaré.',
   },
   es: {
-    greeting: 'hola, me llamo',
     role: 'Programador júnior, Java y web',
     tagline:
       'Hago aplicaciones web completas, desde la base de datos hasta la interfaz. Esta web es una de ellas: también es un editor de código, una terminal y un juego.',
