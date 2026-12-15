@@ -49,7 +49,7 @@ Replace `public/cv-arnau-meseguer.pdf`.
 
 - `src/i18n.jsx`: picks the language. First the visitor's saved choice, then
   their browser's languages, then English.
-- `src/view.jsx`: the code view and the simple one, for people who don't program.
+- `src/view.jsx`: the simple view, where every visit starts, and the code view.
 - `src/components/LandingPage.jsx`: the Home tab.
 - `src/components/sections.jsx`: the blocks it's made of (projects, about, contact...).
 - `src/components/SimplePage.jsx`: a file in the simple view, drawn with those blocks.
