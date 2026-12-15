@@ -1,10 +1,23 @@
 export function getNode(root, pathArr) {
   let node = root
   for (const seg of pathArr) {
-    if (!node.children || !node.children[seg]) return null
+    if (!node.children || !Object.hasOwn(node.children, seg)) return null
     node = node.children[seg]
   }
   return node
+}
+
+// Turns what's typed in the terminal ("..", "~/projects", "projects/erstorage.md")
+// into a path array. It may not exist: check it with getNode.
+export function resolvePath(currentPath, arg) {
+  if (!arg) return currentPath
+  const fromRoot = /^[~/]/.test(arg)
+  const path = fromRoot ? [] : [...currentPath]
+  for (const seg of arg.replace(/^~/, '').split('/')) {
+    if (seg === '..') path.pop()
+    else if (seg && seg !== '.') path.push(seg)
+  }
+  return path
 }
 
 export function sortedNames(dirNode) {

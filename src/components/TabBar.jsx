@@ -1,43 +1,112 @@
+import { useEffect, useRef } from 'react'
+import { Home, Menu, X } from 'lucide-react'
 import { getIcon } from '../utils/fileIcons'
+import { LANGS, useLanguage } from '../i18n'
+import { getNode } from '../utils/fsHelpers'
+import { useView } from '../view'
+import ViewToggle from './ViewToggle'
 
-function Tab({ active, onClick, children }) {
+function Tab({ active, onSelect, icon, label, children }) {
+  const ref = useRef(null)
+  // Opening a file can put its tab outside the visible part of the bar.
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [active])
+
   return (
     <div
-      className="flex items-center gap-2 px-3 py-2 text-[12.5px] border-r border-border cursor-pointer whitespace-nowrap"
-      style={{
-        background: active ? '#1b1c22' : 'transparent',
-        color: active ? '#d7dae0' : '#767b8a',
-        boxShadow: active ? 'inset 0 2px 0 #d8a657' : 'none',
-      }}
-      onClick={onClick}
+      ref={ref}
+      className={`flex shrink-0 items-center whitespace-nowrap border-r border-border text-[12.5px] ${
+        active ? 'bg-[#1b1c22] text-ink shadow-[inset_0_2px_0_#d8a657]' : 'text-dim hover:text-ink'
+      }`}
     >
+      <button
+        type="button"
+        aria-current={active ? 'page' : undefined}
+        className="flex items-center gap-2 px-3 py-2 focus-visible:bg-white/10 focus-visible:outline-none"
+        onClick={onSelect}
+      >
+        {icon}
+        <span>{label}</span>
+      </button>
       {children}
     </div>
   )
 }
 
-export default function TabBar({ tabs, activeTab, onSelect, onClose }) {
+function LanguageSwitcher() {
+  const { lang, setLang, t } = useLanguage()
   return (
-    <div className="flex min-h-[37px] overflow-x-auto bg-tab border-b border-border shrink-0">
-      {tabs.map((t) => {
-        const { Icon, className } = getIcon(t.label, false, false)
-        return (
-          <Tab key={t.id} active={activeTab === t.id} onClick={() => onSelect(t.id)}>
-            <Icon size={14} className={`shrink-0 ${className}`} />
-            <span>{t.label}</span>
-            <button
-              className="text-faint hover:text-rust hover:bg-white/10 rounded px-1 leading-none"
-              aria-label={`Close ${t.label}`}
-              onClick={(e) => {
-                e.stopPropagation()
-                onClose(t.id)
-              }}
+    <div role="group" aria-label={t.language} className="flex shrink-0 items-center border-l border-border px-1.5">
+      {LANGS.map((code) => (
+        <button
+          key={code}
+          type="button"
+          lang={code}
+          aria-pressed={lang === code}
+          className={`rounded px-2 py-1.5 text-[12px] uppercase focus-visible:bg-white/10 focus-visible:outline-none ${
+            lang === code ? 'font-semibold text-gold' : 'text-dim hover:text-ink'
+          }`}
+          onClick={() => setLang(code)}
+        >
+          {code}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// The only bar of the app: the menu button on small screens, the Home tab
+// (always there, it's the landing page), the open files, the view and the language.
+export default function TabBar({ fsRoot, tabs, activeTab, onSelect, onClose, onOpenMenu }) {
+  const { t } = useLanguage()
+  const { simple } = useView()
+  return (
+    <div className="flex min-h-[37px] shrink-0 border-b border-border bg-tab">
+      <button
+        type="button"
+        className="flex items-center border-r border-border px-3 text-dim hover:text-ink md:hidden"
+        aria-label={t.showExplorer}
+        onClick={onOpenMenu}
+      >
+        <Menu size={16} />
+      </button>
+
+      {/* outside the scrolling part, so Home is always one tap away */}
+      <Tab
+        active={activeTab === null}
+        onSelect={() => onSelect(null)}
+        icon={<Home size={14} className="shrink-0 text-gold" />}
+        label={t.home}
+      />
+
+      <nav className="flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {tabs.map((tab) => {
+          const { Icon, className } = getIcon(tab.label, { simple })
+          const label = (simple && getNode(fsRoot, tab.path)?.label) || tab.label
+          return (
+            <Tab
+              key={tab.id}
+              active={activeTab === tab.id}
+              onSelect={() => onSelect(tab.id)}
+              icon={<Icon size={14} className={`shrink-0 ${className}`} />}
+              label={label}
             >
-              ×
-            </button>
-          </Tab>
-        )
-      })}
+              <button
+                type="button"
+                className="mr-1.5 rounded p-1 text-dim hover:bg-white/10 hover:text-rust"
+                aria-label={`${t.closeTab} ${label}`}
+                onClick={() => onClose(tab.id)}
+              >
+                <X size={13} />
+              </button>
+            </Tab>
+          )
+        })}
+      </nav>
+
+      <ViewToggle className="hidden border-l border-border px-3 md:flex" />
+      <LanguageSwitcher />
     </div>
   )
 }

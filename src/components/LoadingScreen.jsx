@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react'
+import GridBackground from './GridBackground'
+import { profile } from '../data/profile'
+import { useLanguage } from '../i18n'
+import { useView } from '../view'
 
 // Purely cosmetic: the "load" is a random duration, not real progress.
 const MIN_MS = 2300
@@ -9,7 +13,7 @@ const FADE_MS = 550
 const STEPS = [
   [0, 'mounting filesystem'],
   [30, 'reading ~/projects'],
-  [60, 'spawning placeholders'],
+  [60, 'spawning invaders'],
   [90, 'almost there'],
   [100, 'ready'],
 ]
@@ -30,6 +34,8 @@ function makeCurve() {
 }
 
 export default function LoadingScreen({ onDone }) {
+  const { t } = useLanguage()
+  const { simple } = useView()
   const [progress, setProgress] = useState(0)
   const [fading, setFading] = useState(false)
 
@@ -62,6 +68,12 @@ export default function LoadingScreen({ onDone }) {
     }
   }, [onDone])
 
+  // Any key skips it too.
+  useEffect(() => {
+    window.addEventListener('keydown', onDone)
+    return () => window.removeEventListener('keydown', onDone)
+  }, [onDone])
+
   const pct = Math.floor(progress)
   const status = [...STEPS].reverse().find(([at]) => pct >= at)[1]
 
@@ -69,18 +81,25 @@ export default function LoadingScreen({ onDone }) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-app text-ink transition-opacity ease-out motion-reduce:transition-none"
       style={{ opacity: fading ? 0 : 1, transitionDuration: `${FADE_MS}ms` }}
+      onClick={onDone}
       role="progressbar"
       aria-label="Loading portfolio"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct}
     >
-      <div className="bg-grid" aria-hidden="true" />
+      <GridBackground />
       <div className="relative w-[min(420px,calc(100vw-32px))] text-[12.5px]">
         <div className="mb-4 text-[13px]">
-          <span className="text-sage">guest@portfolio</span>
-          <span className="text-dim">:~$ </span>
-          <span>./boot.sh</span>
+          {simple ? (
+            <span className="text-[22px] font-bold">{profile.name}</span>
+          ) : (
+            <>
+              <span className="text-sage">guest@portfolio</span>
+              <span className="text-dim">:~$ </span>
+              <span>./boot.sh</span>
+            </>
+          )}
         </div>
 
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-border">
@@ -89,11 +108,13 @@ export default function LoadingScreen({ onDone }) {
 
         <div className="mt-2.5 flex justify-between text-dim">
           <span>
-            {status}
-            {pct < 100 && <span className="animate-pulse">_</span>}
+            {!simple && status}
+            {!simple && pct < 100 && <span className="animate-pulse">_</span>}
           </span>
           <span className="tabular-nums text-ink">{String(pct).padStart(3, ' ')}%</span>
         </div>
+
+        <p className="mt-8 text-center text-dim">{t.skipLoading}</p>
       </div>
     </div>
   )

@@ -1,48 +1,62 @@
 import { useRef } from 'react'
+import { X } from 'lucide-react'
+import { linkify } from '../utils/linkify'
+import { useLanguage } from '../i18n'
+
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
 
 export default function FloatingWindow({ id, title, content, position, zIndex, onClose, onFocus, onDrag }) {
-  const dragState = useRef(null)
+  const { t } = useLanguage()
+  const drag = useRef(null)
 
-  function handleMouseMove(e) {
-    if (!dragState.current) return
-    const { startX, startY, originX, originY } = dragState.current
-    onDrag(id, originX + (e.clientX - startX), originY + (e.clientY - startY))
+  // Pointer events cover mouse, touch and pen. Capturing the pointer keeps the
+  // drag going even when it moves faster than the window.
+  function handlePointerDown(e) {
+    if (e.target.closest('button')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { startX: e.clientX, startY: e.clientY, originX: position.x, originY: position.y }
   }
-  function handleMouseUp() {
-    dragState.current = null
-    window.removeEventListener('mousemove', handleMouseMove)
-    window.removeEventListener('mouseup', handleMouseUp)
+  function handlePointerMove(e) {
+    if (!drag.current) return
+    const { startX, startY, originX, originY } = drag.current
+    // keep part of the title bar on screen, so the window can always be grabbed again
+    onDrag(
+      id,
+      clamp(originX + e.clientX - startX, -200, window.innerWidth - 80),
+      clamp(originY + e.clientY - startY, 0, window.innerHeight - 40)
+    )
   }
-  function handleHeaderMouseDown(e) {
-    onFocus(id)
-    dragState.current = { startX: e.clientX, startY: e.clientY, originX: position.x, originY: position.y }
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mouseup', handleMouseUp)
+  function endDrag() {
+    drag.current = null
   }
 
   return (
     <div
-      className="fixed w-[min(420px,80vw)] max-h-[60vh] flex flex-col bg-editor border border-border rounded-md shadow-2xl overflow-hidden"
+      role="dialog"
+      aria-label={title}
+      className="fixed flex max-h-[60vh] w-[min(460px,calc(100vw-32px))] flex-col overflow-hidden rounded-md border border-border bg-editor shadow-2xl"
       style={{ left: position.x, top: position.y, zIndex }}
-      onMouseDown={() => onFocus(id)}
+      onPointerDown={() => onFocus(id)}
     >
       <div
-        className="flex items-center justify-between px-2.5 py-1.5 bg-tab border-b border-border text-[12px] text-dim cursor-grab active:cursor-grabbing"
-        onMouseDown={handleHeaderMouseDown}
+        className="flex cursor-grab touch-none select-none items-center justify-between border-b border-border bg-[#1b1c22] py-1 pl-3 pr-1.5 text-[12px] text-dim active:cursor-grabbing"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
       >
         <span>{title}</span>
         <button
-          className="text-faint hover:text-rust hover:bg-white/10 rounded px-1 leading-none"
-          onClick={(e) => {
-            e.stopPropagation()
-            onClose(id)
-          }}
+          type="button"
+          className="rounded p-1.5 text-dim hover:bg-white/10 hover:text-rust"
+          aria-label={`${t.closeTab} ${title}`}
+          onClick={() => onClose(id)}
         >
-          ×
+          <X size={14} />
         </button>
       </div>
-      <pre className="m-0 px-3.5 py-3 text-[12.5px] leading-relaxed overflow-auto whitespace-pre-wrap break-words">
-        {content}
+      <pre className="m-0 overflow-auto whitespace-pre-wrap break-words px-3.5 py-3 text-[12.5px] leading-relaxed">
+        {linkify(content)}
       </pre>
     </div>
   )

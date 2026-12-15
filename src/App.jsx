@@ -1,13 +1,18 @@
-import { useEffect, useState } from 'react'
-import { Menu } from 'lucide-react'
-import { fsRoot } from './data/filesystem'
+import { useEffect, useMemo, useState } from 'react'
+import { buildFs } from './data/filesystem'
+import { useLanguage } from './i18n'
+import { useView } from './view'
 import Sidebar from './components/Sidebar'
 import TabBar from './components/TabBar'
 import EditorPane from './components/EditorPane'
 import Terminal from './components/Terminal'
 import FloatingWindow from './components/FloatingWindow'
+import { getNode } from './utils/fsHelpers'
 
 export default function App() {
+  const { lang } = useLanguage()
+  const { simple } = useView()
+  const fsRoot = useMemo(() => buildFs(lang), [lang])
   const [expandedPaths, setExpandedPaths] = useState(new Set())
   // Nothing open on first load, so visitors land on the landing page.
   const [tabs, setTabs] = useState([])
@@ -15,7 +20,7 @@ export default function App() {
   const [currentPath, setCurrentPath] = useState([])
   const [mobileOpen, setMobileOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
-  const [windows, setWindows] = useState([]) // {id, title, content, x, y, z}
+  const [windows, setWindows] = useState([]) // {id, title, path, x, y, z}
 
   // Ctrl/Cmd+B folds the sidebar, like VS Code.
   useEffect(() => {
@@ -28,6 +33,11 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // The simple view starts with the projects in sight.
+  useEffect(() => {
+    if (simple) setExpandedPaths((prev) => new Set(prev).add('projects'))
+  }, [simple])
 
   function toggleFolder(path) {
     setExpandedPaths((prev) => {
@@ -56,11 +66,15 @@ export default function App() {
     }
   }
 
-  function openWindow(filename, content) {
+  function openWindow(pathArr) {
+    const filename = pathArr[pathArr.length - 1]
     const id = `${filename}-${Date.now()}`
     setWindows((prev) => {
       const offset = (prev.length % 6) * 26
-      return [...prev, { id, title: filename, content, x: 100 + offset, y: 70 + offset, z: 10 + prev.length }]
+      // start closer to the edge on small screens, where 100px would push the window out of view
+      const left = window.innerWidth < 768 ? 16 : 100
+      const maxZ = Math.max(29, ...prev.map((w) => w.z))
+      return [...prev, { id, title: filename, path: pathArr, x: left + offset, y: 70 + offset, z: maxZ + 1 }]
     })
   }
   function closeWindow(id) {
@@ -77,15 +91,11 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen flex bg-app text-ink overflow-hidden">
-      {/* No title bar by design — this floating button is the only chrome,
-          and only appears on small screens to reveal the sidebar. */}
-      <button
-        className="md:hidden fixed top-3 left-3 z-30 bg-sidebar border border-border rounded px-2 py-1.5 text-[13px] flex items-center gap-1.5"
-        onClick={() => setMobileOpen((v) => !v)}
-      >
-        <Menu size={14} /> Explorer
-      </button>
+    <div className="h-dvh flex bg-app text-ink overflow-hidden">
+      {/* On small screens the sidebar slides over the page; tapping outside closes it. */}
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 z-20 bg-black/70" aria-hidden="true" onClick={() => setMobileOpen(false)} />
+      )}
 
       <Sidebar
         fsRoot={fsRoot}
@@ -99,7 +109,14 @@ export default function App() {
 
       <div className="flex-1 flex flex-col min-w-0">
         <div className="flex-1 flex flex-col min-h-0">
-          <TabBar tabs={tabs} activeTab={activeTab} onSelect={setActiveTab} onClose={closeTab} />
+          <TabBar
+            fsRoot={fsRoot}
+            tabs={tabs}
+            activeTab={activeTab}
+            onSelect={setActiveTab}
+            onClose={closeTab}
+            onOpenMenu={() => setMobileOpen(true)}
+          />
           <EditorPane activeTab={activeTab} tabs={tabs} fsRoot={fsRoot} onOpenFile={openFile} />
         </div>
         <Terminal
@@ -107,24 +124,27 @@ export default function App() {
           currentPath={currentPath}
           setCurrentPath={setCurrentPath}
           setExpandedPaths={setExpandedPaths}
-          onCatFile={openWindow}
+          onCatFile={simple ? openFile : openWindow}
           onOpenFile={openFile}
+          showHint={activeTab === null && !simple}
         />
       </div>
 
-      {windows.map((w) => (
-        <FloatingWindow
-          key={w.id}
-          id={w.id}
-          title={w.title}
-          content={w.content}
-          position={{ x: w.x, y: w.y }}
-          zIndex={w.z}
-          onClose={closeWindow}
-          onFocus={focusWindow}
-          onDrag={dragWindow}
-        />
-      ))}
+      {/* They show raw text, so the simple view hides them; they come back with the code view. */}
+      {!simple &&
+        windows.map((w) => (
+          <FloatingWindow
+            key={w.id}
+            id={w.id}
+            title={w.title}
+            content={getNode(fsRoot, w.path)?.content ?? ''}
+            position={{ x: w.x, y: w.y }}
+            zIndex={w.z}
+            onClose={closeWindow}
+            onFocus={focusWindow}
+            onDrag={dragWindow}
+          />
+        ))}
     </div>
   )
 }

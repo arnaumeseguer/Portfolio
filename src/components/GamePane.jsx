@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useLanguage } from '../i18n'
 
 // The words that make up the invading formation — swap in whatever you like.
 const WORDS = [
@@ -46,6 +47,10 @@ function saveHi(v) {
 export default function GamePane() {
   const wrapRef = useRef(null)
   const canvasRef = useRef(null)
+  // the game loop reads its texts from here, so changing language doesn't restart the game
+  const { t } = useLanguage()
+  const textRef = useRef(t.game)
+  textRef.current = t.game
 
   useEffect(() => {
     const wrap = wrapRef.current
@@ -80,7 +85,9 @@ export default function GamePane() {
       bannerTimer: 0,
       overAt: 0,
       keys: new Set(),
+      touchX: null, // where the finger is while it's down; the ship follows it
     }
+    const coarse = window.matchMedia('(pointer: coarse)').matches
 
     function resize() {
       const w = canvas.clientWidth
@@ -219,6 +226,7 @@ export default function GamePane() {
       const speed = 280
       if (g.keys.has('left')) g.player.x -= speed * dt
       if (g.keys.has('right')) g.player.x += speed * dt
+      if (g.touchX !== null) g.player.x += clamp(g.touchX - g.player.x, -speed * 1.6 * dt, speed * 1.6 * dt)
       g.player.x = clamp(g.player.x, PLAYER_W / 2, W - PLAYER_W / 2)
       g.player.invuln = Math.max(0, g.player.invuln - dt)
       g.cooldown -= dt
@@ -337,6 +345,7 @@ export default function GamePane() {
     }
 
     function draw(now) {
+      const tx = textRef.current
       ctx.fillStyle = C.bg
       ctx.fillRect(0, 0, W, H)
 
@@ -350,9 +359,9 @@ export default function GamePane() {
 
       if (g.state === 'ready') {
         centerText([
-          ['site under construction', `700 22px ${FONT}`, C.gold],
-          ['click here, then press space to start', `400 13px ${FONT}`, C.dim],
-          ['←/→ or A/D move · space shoot · P pause', `400 12px ${FONT}`, C.faint],
+          [tx.title, `700 22px ${FONT}`, C.gold],
+          [coarse ? tx.startTouch : tx.start, `400 13px ${FONT}`, C.ink],
+          [coarse ? tx.controlsTouch : tx.controls, `400 12px ${FONT}`, C.dim],
         ])
         return
       }
@@ -403,30 +412,30 @@ export default function GamePane() {
       ctx.textBaseline = 'top'
       ctx.textAlign = 'left'
       ctx.fillStyle = C.dim
-      ctx.fillText('score ', 14, 14)
+      ctx.fillText(`${tx.score} `, 14, 14)
       ctx.fillStyle = C.ink
-      ctx.fillText(String(g.score).padStart(6, '0'), 14 + ctx.measureText('score ').width, 14)
+      ctx.fillText(String(g.score).padStart(6, '0'), 14 + ctx.measureText(`${tx.score} `).width, 14)
       ctx.textAlign = 'center'
       ctx.fillStyle = C.dim
-      ctx.fillText(`wave ${g.wave}   hi ${String(Math.max(g.hi, g.score)).padStart(6, '0')}`, W / 2, 14)
+      ctx.fillText(W < 520 ? `${tx.wave} ${g.wave}` : `${tx.wave} ${g.wave}   ${tx.hi} ${String(Math.max(g.hi, g.score)).padStart(6, '0')}`, W / 2 + (W < 520 ? 24 : 0), 14)
       for (let i = 0; i < g.lives; i++) drawShip(W - 20 - i * 22, 26, C.gold, 0.6)
 
       if (g.state === 'paused') {
         centerText([
-          ['paused', `700 20px ${FONT}`, C.ink],
-          ['press P or click to resume', `400 13px ${FONT}`, C.dim],
-          ['←/→ or A/D move · space shoot', `400 12px ${FONT}`, C.faint],
+          [tx.paused, `700 20px ${FONT}`, C.ink],
+          [coarse ? tx.resumeTouch : tx.resume, `400 13px ${FONT}`, C.ink],
+          [coarse ? tx.controlsTouch : tx.controls, `400 12px ${FONT}`, C.dim],
         ])
       } else if (g.state === 'cleared') {
         centerText([
-          [`wave ${g.wave} cleared`, `700 20px ${FONT}`, C.sage],
-          ['get ready…', `400 13px ${FONT}`, C.dim],
+          [`${tx.wave} ${g.wave} ${tx.cleared}`, `700 20px ${FONT}`, C.sage],
+          [tx.ready, `400 13px ${FONT}`, C.dim],
         ])
       } else if (g.state === 'over') {
         centerText([
-          ['game over', `700 22px ${FONT}`, C.rust],
-          [`score ${g.score}${g.score > 0 && g.score >= g.hi ? '  · new high score' : ''}`, `500 13px ${FONT}`, C.ink],
-          ['press space to play again', `400 13px ${FONT}`, C.dim],
+          [tx.over, `700 22px ${FONT}`, C.rust],
+          [`${tx.score} ${g.score}${g.score > 0 && g.score >= g.hi ? `  · ${tx.record}` : ''}`, `500 13px ${FONT}`, C.ink],
+          [coarse ? tx.againTouch : tx.again, `400 13px ${FONT}`, C.ink],
         ])
       }
     }
@@ -485,6 +494,26 @@ export default function GamePane() {
       wrap.focus()
       if (g.state === 'paused') g.state = 'playing'
     }
+    // Touch: a tap starts the game; holding shoots and the ship follows the finger.
+    const touchX = (e) => e.clientX - canvas.getBoundingClientRect().left
+    function onPointerDown(e) {
+      if (e.pointerType === 'mouse') return
+      if (g.state !== 'playing' && g.state !== 'cleared') start()
+      g.touchX = touchX(e)
+      g.keys.add('fire')
+    }
+    function onPointerMove(e) {
+      if (g.touchX !== null && e.pointerType !== 'mouse') g.touchX = touchX(e)
+    }
+    function onPointerUp(e) {
+      if (e.pointerType === 'mouse') return
+      g.touchX = null
+      g.keys.delete('fire')
+    }
+    wrap.addEventListener('pointerdown', onPointerDown)
+    wrap.addEventListener('pointermove', onPointerMove)
+    wrap.addEventListener('pointerup', onPointerUp)
+    wrap.addEventListener('pointercancel', onPointerUp)
     wrap.addEventListener('keydown', onKeyDown)
     wrap.addEventListener('keyup', onKeyUp)
     wrap.addEventListener('blur', onBlur)
@@ -493,6 +522,10 @@ export default function GamePane() {
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
+      wrap.removeEventListener('pointerdown', onPointerDown)
+      wrap.removeEventListener('pointermove', onPointerMove)
+      wrap.removeEventListener('pointerup', onPointerUp)
+      wrap.removeEventListener('pointercancel', onPointerUp)
       wrap.removeEventListener('keydown', onKeyDown)
       wrap.removeEventListener('keyup', onKeyUp)
       wrap.removeEventListener('blur', onBlur)
@@ -501,7 +534,7 @@ export default function GamePane() {
   }, [])
 
   return (
-    <div ref={wrapRef} tabIndex={0} className="relative h-full outline-none">
+    <div ref={wrapRef} tabIndex={0} className="relative h-full touch-none select-none outline-none">
       <canvas ref={canvasRef} className="w-full h-full block" />
     </div>
   )

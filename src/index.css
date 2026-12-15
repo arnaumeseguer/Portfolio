@@ -12,27 +12,24 @@ body {
   font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
 }
 
-/* Loading screen + empty editor: grid drifting slowly down-right, fading out toward the edges.
-   Moving by exactly one cell per loop makes the animation seamless. */
+/* The simple view swaps the programmer's font for an everyday one (see view.jsx). */
+html[data-view='simple'] body {
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+}
+
+/* Grid behind the loading screen and the Home tab. The lines are drawn in GridBackground.jsx;
+   here a still layer on top fades them to black toward the edges. */
 .bg-grid {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  --cell: 44px;
-  background-image:
-    linear-gradient(to right, #26272f 1px, transparent 1px),
-    linear-gradient(to bottom, #26272f 1px, transparent 1px);
-  background-size: var(--cell) var(--cell);
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
-  animation: bg-grid-drift 6s linear infinite;
 }
-@keyframes bg-grid-drift {
-  from { background-position: 0 0; }
-  to { background-position: var(--cell) var(--cell); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bg-grid { animation: none; }
+.bg-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 20%, #000000 75%);
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }

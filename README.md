@@ -1,12 +1,13 @@
 # Portfolio app
 
-A VS Code / terminal–styled personal portfolio, built with Vite + React + Tailwind CSS.
+A VS Code / terminal–styled personal portfolio in English, Catalan and Spanish,
+built with Vite + React + Tailwind CSS.
 
 ## Run it locally
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Then open the URL Vite prints (usually http://localhost:5173).
@@ -14,35 +15,49 @@ Then open the URL Vite prints (usually http://localhost:5173).
 ## Build for production
 
 ```bash
-npm run build
+pnpm build
 ```
 
-Outputs a static `dist/` folder — this is what Vercel deploys. Push this
-repo to GitHub and import it in Vercel; it auto-detects Vite and needs no
-extra config.
+Outputs a static `dist/` folder, which is what Vercel deploys. Import the repo
+in Vercel; it auto-detects Vite and needs no extra config.
 
-## Where things live
+## Where to change things
 
-- `src/data/filesystem.js` — the virtual file tree and its contents.
-  Edit this to swap in your real About/Projects/Contact text, add new
-  files or folders, etc.
-- `src/components/Sidebar.jsx` — the clickable file/folder tree.
-- `src/components/Terminal.jsx` — the `ls` / `cd` / `cat` / `clear` / `help`
-  shell.
-- `src/components/GamePane.jsx` — the placeholder 2D world. Replace the
-  contents of this component when you're ready to build the real game;
-  the canvas and resize handling are already wired up.
-- `src/components/FloatingWindow.jsx` — the draggable popup windows that
-  `cat` opens.
-- `src/utils/fileIcons.jsx` — maps file extensions to icons/colors
-  (from `lucide-react`). Add a `case` here for any new file type.
+- `src/data/profile.js`: contact, skills, experience and **projects**. The
+  landing page and the file explorer both read from here.
+- `src/data/landing.js`: the landing page text, in the three languages.
+- `src/data/ui.js`: buttons, headings, terminal and game messages.
+- `src/data/filesystem.js`: builds the virtual files from the data above.
 
-## Still to do
+### Add a project
 
-- Swap placeholder content in `filesystem.js` for your real bio, projects,
-  and contact info.
-- Decide how `resume.pdf` should actually behave (download vs. open in a
-  new tab) instead of showing placeholder text.
-- Build the real game in `GamePane.jsx`.
-- Wire up the contact method you picked (Web3Forms/Formspree, or a Vercel
-  serverless function) if you add a contact form beyond the file tree.
+Copy a block in `projects` (`src/data/profile.js`) and change it. It appears on
+the landing page and as a file inside `projects/`. For a screenshot, put the
+picture in `public/` and set `image: '/name.png'`.
+
+### Show a live site
+
+Give the project a `demo` address and it gets a `.web` file that opens the site
+in a tab. The site has to allow it: if it sends an `X-Frame-Options` header or a
+`frame-ancestors` rule, the browser shows an error instead.
+
+### Update the CV
+
+Replace `public/cv-arnau-meseguer.pdf`.
+
+## How it works
+
+- `src/i18n.jsx`: picks the language. First the visitor's saved choice, then
+  their browser's languages, then English.
+- `src/view.jsx`: the code view and the simple one, for people who don't program.
+- `src/components/LandingPage.jsx`: the Home tab.
+- `src/components/sections.jsx`: the blocks it's made of (projects, about, contact...).
+- `src/components/SimplePage.jsx`: a file in the simple view, drawn with those blocks.
+- `src/components/TabBar.jsx`: Home, open files and the language switcher.
+- `src/components/Sidebar.jsx`: the file tree.
+- `src/components/BrowserPane.jsx`: the browser for `.web` files and the CV.
+- `src/components/Terminal.jsx`: `ls`, `cd`, `cat`, `open`, `whoami`, `lang`, `clear`, `help`.
+- `src/components/GridBackground.jsx`: the moving grid (speed and cell size at the top).
+- `src/components/FloatingWindow.jsx`: the draggable windows that `cat` opens.
+- `src/components/GamePane.jsx`: the invaders game (keyboard and touch).
+- `src/utils/fileIcons.jsx`: maps file extensions to icons and colors.
