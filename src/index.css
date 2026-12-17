@@ -2,13 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The colors of each theme, as "red green blue" so Tailwind can make them see-through. */
+:root {
+  color-scheme: dark;
+  --app: 0 0 0;
+  --bar: 0 0 0;
+  --tab-active: 27 28 34;
+  --raised: 27 28 34;
+  --card: 11 11 14;
+  --border: 38 39 47;
+  --ink: 215 218 224;
+  --dim: 118 123 138;
+  --faint: 69 72 84;
+  --gold: 240 138 0;
+  --gold-text: 240 138 0;
+  --gold-light: 255 159 26;
+  --sage: 143 185 150;
+  --skyblue: 122 162 199;
+  --rust: 224 100 90;
+  --scrollbar: 51 53 63;
+  --scrollbar-hover: 66 69 79;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --app: 255 255 255;
+  --bar: 245 245 248;
+  --tab-active: 255 255 255;
+  --raised: 236 236 241;
+  --card: 252 252 253;
+  --border: 218 219 227;
+  --ink: 26 27 33;
+  --dim: 93 97 112;
+  --faint: 164 168 182;
+  --gold: 240 138 0;
+  --gold-text: 178 84 0;
+  --gold-light: 255 159 26;
+  --sage: 44 115 68;
+  --skyblue: 42 100 150;
+  --rust: 192 54 43;
+  --scrollbar: 198 200 210;
+  --scrollbar-hover: 164 168 182;
+}
+
 html, body, #root {
   height: 100%;
   margin: 0;
 }
 
 body {
-  background: #000000; /* matches bg-app, so there's no white flash before the fade from black */
+  background: rgb(var(--app)); /* same as the sheet of FadeIn.jsx, so nothing flashes before it */
   font-family: 'Instrument Sans', system-ui, sans-serif;
 }
 
@@ -22,7 +64,7 @@ html[data-view='simple'] body {
   animation: lit 2s ease-out;
 }
 @keyframes lit {
-  0%, 60% { box-shadow: 0 0 0 2px theme('colors.gold'); }
+  0%, 60% { box-shadow: 0 0 0 2px rgb(var(--gold)); }
   100% { box-shadow: 0 0 0 2px transparent; }
 }
 
@@ -36,20 +78,20 @@ html[data-view='simple'] body {
    The moving one is drawn on top of it (see GridBackground.jsx). */
 .grid-still {
   background:
-    radial-gradient(ellipse at center, transparent 20%, #000000 75%),
-    linear-gradient(to right, #26272f 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(to bottom, #26272f 1px, transparent 1px) 0 0 / 44px 44px;
+    radial-gradient(ellipse at center, transparent 20%, rgb(var(--app)) 75%),
+    linear-gradient(to right, rgb(var(--border)) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(to bottom, rgb(var(--border)) 1px, transparent 1px) 0 0 / 44px 44px;
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #33353f;
+  background: rgb(var(--scrollbar));
   border-radius: 6px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #42454f;
+  background: rgb(var(--scrollbar-hover));
   background-clip: padding-box;
 }

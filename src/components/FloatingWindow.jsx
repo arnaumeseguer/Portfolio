@@ -39,7 +39,7 @@ export default function FloatingWindow({ id, title, content, position, zIndex, o
       onPointerDown={() => onFocus(id)}
     >
       <div
-        className="flex cursor-grab touch-none select-none items-center justify-between border-b border-border bg-[#1b1c22] py-1 pl-3 pr-1.5 text-[12px] text-dim active:cursor-grabbing"
+        className="flex cursor-grab touch-none select-none items-center justify-between border-b border-border bg-raised py-1 pl-3 pr-1.5 text-[12px] text-dim active:cursor-grabbing"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={endDrag}
@@ -48,7 +48,7 @@ export default function FloatingWindow({ id, title, content, position, zIndex, o
         <span>{title}</span>
         <button
           type="button"
-          className="rounded p-1.5 text-dim hover:bg-white/10 hover:text-rust"
+          className="rounded p-1.5 text-dim hover:bg-ink/10 hover:text-rust"
           aria-label={`${t.closeTab} ${title}`}
           onClick={() => onClose(id)}
         >

@@ -22,7 +22,7 @@ function TreeNode({ node, pathArr, depth, expandedPaths, onToggle, onOpenFile })
             <button
               type="button"
               aria-expanded={isDir ? isOpen : undefined}
-              className="flex w-full items-center gap-2 py-1.5 md:py-1 text-left hover:bg-white/5 focus-visible:bg-white/10 focus-visible:outline-none select-none"
+              className="flex w-full items-center gap-2 py-1.5 md:py-1 text-left hover:bg-ink/5 focus-visible:bg-ink/10 focus-visible:outline-none select-none"
               style={{ paddingLeft: `${10 + depth * 16}px` }}
               onClick={() => (isDir ? onToggle(fullPath) : onOpenFile([...pathArr, name]))}
             >
@@ -63,7 +63,7 @@ export default function Sidebar({ fsRoot, expandedPaths, onToggle, onOpenFile, m
       <div className={`flex items-center justify-between px-4 pb-2 ${collapsed ? 'md:px-0 md:justify-center' : ''}`}>
         <span className={`text-dim text-[11px] tracking-wide ${collapsed ? 'md:hidden' : ''}`}>{simple ? t.contents : t.explorer.toUpperCase()}</span>
         <button
-          className="hidden md:flex text-dim hover:text-ink hover:bg-white/10 rounded p-1 -my-1"
+          className="hidden md:flex text-dim hover:text-ink hover:bg-ink/10 rounded p-1 -my-1"
           onClick={onToggleCollapsed}
           title={`${label} (Ctrl+B)`}
           aria-label={label}

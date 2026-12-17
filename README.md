@@ -58,6 +58,7 @@ Replace `public/cv-arnau-meseguer.pdf`.
 
 - `src/i18n.jsx`: picks the language. First the visitor's saved choice, then
   their browser's languages, then English.
+- `src/theme.jsx`: light and dark. Their colors are at the top of `src/index.css`.
 - `src/view.jsx`: the simple view, where every visit starts, and the code view.
 - `src/components/LandingPage.jsx`: the Home tab.
 - `src/components/sections.jsx`: the blocks it's made of (projects, about, contact...).

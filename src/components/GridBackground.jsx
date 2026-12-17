@@ -1,7 +1,15 @@
 import { useEffect, useRef } from 'react'
+import { useTheme } from '../theme'
 
 const CELL = 44 // size of each square, in pixels
 const SPEED = 7.5 // pixels per second
+
+// Screens don't show half a value as half the light. `curve` makes up for it, so a line adds up
+// to the same light wherever it is; on white the effect is so small that it isn't needed.
+const THEMES = {
+  dark: { page: [0, 0, 0], line: [0.149, 0.153, 0.184], curve: 1 / 1.8 }, // #000000, #26272f
+  light: { page: [1, 1, 1], line: [0.8, 0.808, 0.847], curve: 1 }, // #ffffff, #ccced8
+}
 
 // Two triangles that cover the whole canvas: all the drawing is in the fragment shader.
 const VERTEX = `
@@ -16,6 +24,9 @@ uniform float cell;     // square, in real pixels
 uniform float offset;   // how far the grid has moved, in real pixels
 uniform float scale;    // real pixels per CSS pixel
 uniform float strength; // 0 to 1
+uniform vec3 page;
+uniform vec3 line;
+uniform float curve;
 
 // Light of the lines at each point. A line that moves slowly is nearly always between two
 // pixels, and with hard edges it dims there and lights up again: it flickers. This soft
@@ -30,20 +41,18 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y - gl_FragCoord.y);
   vec2 l = lines(p);
   float light = l.x + l.y - l.x * l.y;
-  // Screens don't show half a value as half the light: the power makes up for it, so the light
-  // adds up to the same on screen too. The color is #26272f, as in the still grid.
-  vec3 color = vec3(0.149, 0.153, 0.184) * pow(light, 1.0 / 1.8);
-  // Fades to black from the center to the edges.
+  // The lines fade into the page from the center to the edges.
   float far = length((p - size * 0.5) / (size * 0.5)) / 1.41421356;
   float fade = 1.0 - clamp((far - 0.2) / 0.55, 0.0, 1.0);
-  // Colors this dark have few steps, and a whole line would jump from one to the next at once.
+  vec3 color = mix(page, line, pow(light, curve) * fade * strength);
+  // Colors this close have few steps, and a whole line would jump from one to the next at once.
   // A grain of half a step, too faint to see, spreads those jumps out.
   float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
-  gl_FragColor = vec4(color * fade * strength + grain / 255.0, 1.0);
+  gl_FragColor = vec4(color + grain / 255.0, 1.0);
 }`
 
 // Prepares the graphics card and returns draw(offset), or null if it can't be used.
-function createRenderer(canvas, strength) {
+function createRenderer(canvas, strength, { page, line, curve }) {
   const gl = canvas.getContext('webgl', {
     alpha: false,
     antialias: false,
@@ -76,6 +85,9 @@ function createRenderer(canvas, strength) {
   const uniform = (name) => gl.getUniformLocation(program, name)
   const [size, cell, offset, scale] = ['size', 'cell', 'offset', 'scale'].map(uniform)
   gl.uniform1f(uniform('strength'), strength)
+  gl.uniform3fv(uniform('page'), page)
+  gl.uniform3fv(uniform('line'), line)
+  gl.uniform1f(uniform('curve'), curve)
 
   return (position) => {
     const dpr = window.devicePixelRatio || 1
@@ -91,6 +103,7 @@ function createRenderer(canvas, strength) {
 // The drifting grid behind the Home tab and the simple view's pages. `strength`: 0 to 1.
 export default function GridBackground({ strength = 1 }) {
   const boxRef = useRef(null)
+  const { theme } = useTheme()
 
   useEffect(() => {
     const box = boxRef.current
@@ -98,7 +111,7 @@ export default function GridBackground({ strength = 1 }) {
     // context is released, and it has to be: browsers only allow a few at a time.
     const canvas = document.createElement('canvas')
     canvas.className = 'absolute inset-0 h-full w-full'
-    const draw = createRenderer(canvas, strength)
+    const draw = createRenderer(canvas, strength, THEMES[theme])
     if (!draw) return // the still grid of index.css is already there, behind
     box.append(canvas)
 
@@ -144,7 +157,7 @@ export default function GridBackground({ strength = 1 }) {
       canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext()
       canvas.remove()
     }
-  }, [strength])
+  }, [strength, theme])
 
   return (
     <div ref={boxRef} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">

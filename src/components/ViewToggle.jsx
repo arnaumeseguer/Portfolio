@@ -10,7 +10,7 @@ export default function ViewToggle({ className = '' }) {
   return (
     <button
       type="button"
-      className={`shrink-0 items-center gap-2 whitespace-nowrap text-[12.5px] text-ink hover:text-gold focus-visible:bg-white/10 focus-visible:outline-none ${className}`}
+      className={`shrink-0 items-center gap-2 whitespace-nowrap text-[12.5px] text-ink hover:text-gold focus-visible:bg-ink/10 focus-visible:outline-none ${className}`}
       onClick={() => setSimple(!simple)}
     >
       <Icon size={15} className="text-gold" /> {simple ? t.viewCode : t.viewSimple}

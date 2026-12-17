@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react'
 const FADE_MS = 1400
 const MAX_WAIT_MS = 1000 // longest wait for the fonts, for slow connections
 
-// The site appears from black: a black sheet over everything that fades out and goes away.
+// The site fades in: a sheet of the background color, over everything, that goes away.
+// (From black in the dark theme, from white in the light one.)
 // Clicks pass through it, so nobody has to wait for it to finish.
 export default function FadeIn() {
-  const [phase, setPhase] = useState('black') // black | fading | gone
+  const [phase, setPhase] = useState('covered') // covered | fading | gone
 
   // It waits for the fonts of the first screen, so the text doesn't change shape halfway.
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function FadeIn() {
   return (
     <div
       className="pointer-events-none fixed inset-0 z-50 bg-app transition-opacity ease-in-out"
-      style={{ opacity: phase === 'black' ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
+      style={{ opacity: phase === 'covered' ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}
       aria-hidden="true"
       onTransitionEnd={() => setPhase('gone')}
     />

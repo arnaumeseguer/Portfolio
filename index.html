@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-view="simple">
+<html lang="en" data-view="simple" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,7 +18,14 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Arnau Meseguer · Junior developer" />
     <meta property="og:description" content="Projects, experience and contact, inside a code editor with a working terminal." />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // The visitor's saved theme, before anything is drawn (see src/theme.jsx)
+      try {
+        const theme = localStorage.getItem('portfolio-theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

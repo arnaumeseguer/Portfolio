@@ -7,7 +7,7 @@ import { useLanguage } from '../i18n'
 const SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals'
 
-const TOOL = 'flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-[12px] text-dim hover:bg-white/10 hover:text-ink'
+const TOOL = 'flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-[12px] text-dim hover:bg-ink/10 hover:text-ink'
 
 // A small browser inside a tab: shows a live site (or the CV) without leaving the portfolio.
 // The bar shows the address the site started at. Browsers don't let a page see where the
@@ -32,7 +32,7 @@ export default function BrowserPane({ title, url, note, download }) {
             <RotateCw size={14} />
           </button>
         )}
-        <span className="min-w-0 flex-1 truncate rounded bg-[#1b1c22] px-3 py-1.5 text-[12px] text-ink/85">
+        <span className="min-w-0 flex-1 truncate rounded bg-raised px-3 py-1.5 text-[12px] text-ink/85">
           {url.replace(/^https?:\/\//, '')}
         </span>
         {download && (

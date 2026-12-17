@@ -63,7 +63,7 @@ function ProjectCard({ project, onOpenFile }) {
   return (
     <article
       id={projectId(project)}
-      className={`flex scroll-mt-14 flex-col rounded-md border border-border bg-[#0b0b0e] ${
+      className={`flex scroll-mt-14 flex-col rounded-md border border-border bg-card ${
         featured ? 'p-5 sm:col-span-2 sm:p-7' : 'p-5'
       }`}
     >

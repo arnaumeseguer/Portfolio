@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { Home, Menu, X } from 'lucide-react'
+import { Home, Menu, Moon, Sun, X } from 'lucide-react'
 import Hint, { useHint } from './Hint'
 import { getIcon } from '../utils/fileIcons'
 import { LANGS, useLanguage } from '../i18n'
 import { getNode } from '../utils/fsHelpers'
+import { useTheme } from '../theme'
 import { useView } from '../view'
 import ViewToggle from './ViewToggle'
 
@@ -18,13 +19,13 @@ function Tab({ active, onSelect, icon, label, children }) {
     <div
       ref={ref}
       className={`flex shrink-0 items-center whitespace-nowrap border-r border-border text-[12.5px] ${
-        active ? 'bg-[#1b1c22] text-ink shadow-[inset_0_2px_0_#f08a00]' : 'text-dim hover:text-ink'
+        active ? 'bg-tab-active text-ink shadow-[inset_0_2px_0_rgb(var(--gold))]' : 'text-dim hover:text-ink'
       }`}
     >
       <button
         type="button"
         aria-current={active ? 'page' : undefined}
-        className="flex items-center gap-2 px-3 py-2 focus-visible:bg-white/10 focus-visible:outline-none"
+        className="flex items-center gap-2 px-3 py-2 focus-visible:bg-ink/10 focus-visible:outline-none"
         onClick={onSelect}
       >
         {icon}
@@ -45,7 +46,7 @@ function LanguageSwitcher() {
           type="button"
           lang={code}
           aria-pressed={lang === code}
-          className={`rounded px-2 py-1.5 text-[12px] uppercase focus-visible:bg-white/10 focus-visible:outline-none ${
+          className={`rounded px-2 py-1.5 text-[12px] uppercase focus-visible:bg-ink/10 focus-visible:outline-none ${
             lang === code ? 'font-semibold text-gold' : 'text-dim hover:text-ink'
           }`}
           onClick={() => setLang(code)}
@@ -57,8 +58,26 @@ function LanguageSwitcher() {
   )
 }
 
+function ThemeToggle() {
+  const { t } = useLanguage()
+  const { theme, toggleTheme } = useTheme()
+  const Icon = theme === 'light' ? Moon : Sun
+  const label = theme === 'light' ? t.darkTheme : t.lightTheme
+  return (
+    <button
+      type="button"
+      className="flex shrink-0 items-center border-l border-border px-2.5 text-dim hover:text-gold focus-visible:bg-ink/10 focus-visible:outline-none"
+      aria-label={label}
+      title={label}
+      onClick={toggleTheme}
+    >
+      <Icon size={15} />
+    </button>
+  )
+}
+
 // The only bar of the app: the menu button on small screens, the Home tab
-// (always there, it's the landing page), the open files, the view and the language.
+// (always there, it's the landing page), the open files, the view, the theme and the language.
 export default function TabBar({ fsRoot, tabs, activeTab, onSelect, onClose, onOpenMenu }) {
   const { t } = useLanguage()
   const { simple, setSimple } = useView()
@@ -96,7 +115,7 @@ export default function TabBar({ fsRoot, tabs, activeTab, onSelect, onClose, onO
             >
               <button
                 type="button"
-                className="mr-1.5 rounded p-1 text-dim hover:bg-white/10 hover:text-rust"
+                className="mr-1.5 rounded p-1 text-dim hover:bg-ink/10 hover:text-rust"
                 aria-label={`${t.closeTab} ${label}`}
                 onClick={() => onClose(tab.id)}
               >
@@ -122,6 +141,7 @@ export default function TabBar({ fsRoot, tabs, activeTab, onSelect, onClose, onO
           />
         )}
       </div>
+      <ThemeToggle />
       <LanguageSwitcher />
     </div>
   )
