@@ -98,4 +98,4 @@ les traduccions, la terminal, les finestres o el joc.
 | `src/utils/` | El conversor de Markdown, la memòria de la posició i la crida al servidor adormit |
 | `src/i18n.jsx`, `src/theme.jsx`, `src/view.jsx` | L'idioma, el tema i la vista |
 | `src/index.css` | Els colors de cada tema |
-| `public/` | El CV, la icona i els arxius per als buscadors |
+| `public/` | El CV, la icona, la imatge que surt en compartir l'enllaç i els arxius per als buscadors |

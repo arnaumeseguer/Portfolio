@@ -51,7 +51,7 @@ export const ExperienceSection = () => (
   <FileSection
     id="experience"
     file="experience.md"
-    className="border-l border-border pl-5 [&>h3+p]:-mt-3 [&>h3+p]:text-[13px] [&>h3+p]:text-dim [&>p+h3]:mt-1"
+    className="border-l border-border pl-5 [&>h3+p]:-mt-3 [&>h3+p]:text-[13px] [&>h3+p]:text-dim [&>p+h3]:mt-1 [&>ul+h3]:mt-3"
   />
 )
 

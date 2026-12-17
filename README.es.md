@@ -99,4 +99,4 @@ Markdown, las traducciones, la terminal, las ventanas o el juego.
 | `src/utils/` | El conversor de Markdown, la memoria de la posición y la llamada al servidor dormido |
 | `src/i18n.jsx`, `src/theme.jsx`, `src/view.jsx` | El idioma, el tema y la vista |
 | `src/index.css` | Los colores de cada tema |
-| `public/` | El CV, el icono y los archivos para los buscadores |
+| `public/` | El CV, el icono, la imagen que sale al compartir el enlace y los archivos para los buscadores |
