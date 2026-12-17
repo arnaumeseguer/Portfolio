@@ -1,78 +1,101 @@
-# Portfolio app
+**Català** · [Castellano](README.es.md)
 
-A VS Code / terminal–styled personal portfolio in English, Catalan and Spanish,
-built with Vite + React + Tailwind CSS.
+# Portfolio d'Arnau Meseguer
 
-## Run it locally
+El meu portfolio personal, publicat a [arnaumeseguer.com](https://arnaumeseguer.com/). Té forma
+d'editor de codi, amb explorador d'arxius, pestanyes i una terminal que funciona, però s'obre en una
+vista senzilla perquè qualsevol persona hi trobi els meus projectes i com contactar amb mi.
 
-```bash
-pnpm install
-pnpm dev
-```
+## Què hi ha
 
-Then open the URL Vite prints (usually http://localhost:5173).
+Tot està en català, castellà i anglès.
 
-## Build for production
+- **Inici**: una sola pàgina amb la presentació, els projectes, qui sóc, l'experiència i la
+  formació, les habilitats i el contacte.
+- **Projectes**
+  - **ERStorage**: gestor d'arxius al núvol, amb Spring Boot, Angular, PostgreSQL i Cloudflare R2.
+    És el meu projecte principal.
+  - **Playmon**: plataforma de pel·lícules i sèries, projecte final de DAM fet entre tres companys,
+    amb React, Flask, PostgreSQL i Stripe en mode de prova.
+  - **Este portfolio**.
+  - **Manteniment WordPress**: la meua primera feina freelance.
+- **Demos**: ERStorage i Playmon s'obren i es fan servir dins del portfolio mateix.
+- **CV** en PDF, per veure'l o baixar-lo.
+- **Joc**: un "invaders" on els enemics són paraules com `TODO`, `null` o `undefined`.
 
-```bash
-pnpm build
-```
+## Com funciona
 
-Outputs a static `dist/` folder, which is what Vercel deploys. Import the repo
-in Vercel; it auto-detects Vite and needs no extra config.
+### Dos vistes del mateix contingut
 
-## Where to change things
+- **Senzilla**: noms normals en lloc d'arxius, pàgines dissenyades i la terminal plegada. Cada visita
+  comença aquí, i per això l'elecció no es guarda.
+- **De codi**: els arxius amb la seua extensió, el text tal com està escrit i numerat per línies, i
+  finestres que es poden arrossegar.
 
-- `src/content/`: **the texts**, one folder per language. They're real files: the
-  code view shows them as they are, and the simple view and Home show them
-  converted, like an editor's Markdown preview.
-- `src/data/profile.js`: your name, the CV and the list of projects.
-- `src/data/landing.js`: the first screen of Home.
-- `src/data/ui.js`: buttons, terminal and game messages.
+En la vista senzilla, els apartats que ja són a Inici no obren cap pestanya: el menú porta a eixe
+punt de la pàgina.
 
-### What the Markdown files can use
+### Els textos són arxius de veritat
 
-`# Title`, `## Subtitle`, `- list`, `> note`, `**bold**`, `[link](address)` and
-`<details>` with a `<summary>` for a part that opens and closes. Besides:
+Cada text és un arxiu de `src/content`, en una carpeta per idioma. La vista de codi l'ensenya tal com
+és, i Inici i la vista senzilla ensenyen eixe mateix arxiu convertit, com la vista prèvia de Markdown
+d'un editor. Així no hi ha cap text repetit que es pugui quedar antic. Si un arxiu no està traduït, es
+fa servir el de l'anglès.
 
-- a line with only `` `code` `` pieces becomes tags
-- a line with only links becomes buttons; `[Open](playmon.web)` opens that file
-- a line with only `![description](/picture.png)` is a picture from `public/`
+El conversor és propi i només entén el que fan servir estos arxius: títols, llistes, notes, negreta,
+enllaços, imatges i parts que es despleguen. Una línia feta només de trossos de codi es converteix en
+etiquetes, i una feta només d'enllaços, en botons.
 
-### Add a project
+### L'explorador i la terminal
 
-Write `projects/name.md` in each folder of `src/content` (without a translation,
-the English one is used) and add it to `projects` in `src/data/profile.js`.
+Els dos llegeixen el mateix sistema d'arxius virtual, un objecte de JavaScript que es munta amb els
+textos i la llista de projectes. La terminal entén `ls`, `cd`, `cat`, `open`, `whoami`, `lang`, `clear`
+i `help`, completa amb el tabulador i recorda les ordres anteriors.
 
-### Show a live site
+A la vista de codi hi ha un script amagat: `ls` l'ensenya mig transparent i `./.toggle-theme.sh` canvia
+el tema. La terminal només fa veure que l'executa; el canvi el fa la mateixa funció que el botó.
 
-Give the project a `demo` address and it gets a `.web` file that opens the site
-in a tab. The site has to allow it: if it sends an `X-Frame-Options` header or a
-`frame-ancestors` rule, the browser shows an error instead.
+### Les demos
 
-### Update the CV
+Els arxius `.web` obren la web del projecte en un `iframe`, dins d'una pestanya. L'API d'ERStorage està
+en un servidor gratuït que s'adorm, i per això el portfolio el crida una vegada en carregar-se: quan
+algú obre la demo, ja està despert o li falta poc.
 
-Replace `public/cv-arnau-meseguer.pdf`.
+### Idioma, tema i memòria
 
-## How it works
+- **Idioma**: el que s'hagi triat abans; si no, el del navegador; si no està disponible, anglès.
+- **Tema**: clar per defecte, o fosc. Tota la pàgina es fon de l'un a l'altre.
+- **El que es guarda** al navegador: l'idioma, el tema, els avisos tancats i el rècord del joc.
+- Cada pàgina recorda per on anava mentre no es recarregui la web.
 
-- `src/i18n.jsx`: picks the language. First the visitor's saved choice, then
-  their browser's languages, then English.
-- `src/theme.jsx`: light and dark. Their colors are at the top of `src/index.css`.
-- `src/view.jsx`: the simple view, where every visit starts, and the code view.
-- `src/components/LandingPage.jsx`: the Home tab.
-- `src/components/sections.jsx`: the blocks it's made of (projects, about, contact...).
-- `src/components/Markdown.jsx` and `src/utils/markdown.js`: the converter.
-- `src/components/SimplePage.jsx`: a file in the simple view, drawn with those blocks.
-- `src/components/TabBar.jsx`: Home, open files and the language switcher.
-- `src/components/Sidebar.jsx`: the file tree.
-- `src/components/BrowserPane.jsx`: the browser for `.web` files and the CV.
-- `src/components/Terminal.jsx`: `ls`, `cd`, `cat`, `open`, `whoami`, `lang`, `clear`, `help`.
-- `src/components/GridBackground.jsx`: the moving grid (speed and cell size at the top).
-- `src/content/toggle-theme.sh`: a hidden script. In the code view, `ls` shows it and
-  `./.toggle-theme.sh` changes the theme (the terminal only imitates running it).
-- `src/components/FloatingWindow.jsx`: the draggable windows that `cat` opens.
-- `src/components/GamePane.jsx`: the invaders game (keyboard and touch).
-- `src/utils/wakeServers.js`: wakes up the demos' sleeping servers (`wakeUrl` in `profile.js`).
-- `src/utils/useScrollMemory.js`: each page reopens at the point where it was left.
-- `src/utils/fileIcons.jsx`: maps file extensions to icons and colors.
+### El fons
+
+La quadrícula que es mou es dibuixa amb WebGL, a la targeta gràfica, perquè també vagi fluida en
+pantalles de 144 Hz o més. Si no es pot fer servir, queda una quadrícula fixa feta amb CSS.
+
+## Com està fet
+
+| Part | Amb què |
+| --- | --- |
+| Interfície | React 18 i Tailwind CSS 3 |
+| Compilació | Vite 5, amb pnpm |
+| Icones | lucide-react |
+| Lletra | Instrument Sans, i Fira Code per al codi i la terminal |
+| Fons | WebGL, amb un shader propi |
+| Joc | Canvas 2D |
+| Publicació | Vercel, que publica cada canvi que arriba a `main` |
+
+No té servidor ni base de dades propis: és una web estàtica. Tampoc fa servir cap llibreria per al Markdown,
+les traduccions, la terminal, les finestres o el joc.
+
+### On està cada cosa
+
+| Lloc | Què hi ha |
+| --- | --- |
+| `src/content/` | Els textos, per idioma, i `skills.json` |
+| `src/data/` | La llista de projectes, la primera pantalla, els textos dels botons i el sistema d'arxius virtual |
+| `src/components/` | Les peces: explorador, pestanyes, terminal, finestres, Inici, navegador de demos, joc i fons |
+| `src/utils/` | El conversor de Markdown, la memòria de la posició i la crida al servidor adormit |
+| `src/i18n.jsx`, `src/theme.jsx`, `src/view.jsx` | L'idioma, el tema i la vista |
+| `src/index.css` | Els colors de cada tema |
+| `public/` | El CV, la icona i els arxius per als buscadors |
