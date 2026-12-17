@@ -69,6 +69,8 @@ Replace `public/cv-arnau-meseguer.pdf`.
 - `src/components/BrowserPane.jsx`: the browser for `.web` files and the CV.
 - `src/components/Terminal.jsx`: `ls`, `cd`, `cat`, `open`, `whoami`, `lang`, `clear`, `help`.
 - `src/components/GridBackground.jsx`: the moving grid (speed and cell size at the top).
+- `src/content/toggle-theme.sh`: a hidden script. In the code view, `ls` shows it and
+  `./.toggle-theme.sh` changes the theme (the terminal only imitates running it).
 - `src/components/FloatingWindow.jsx`: the draggable windows that `cat` opens.
 - `src/components/GamePane.jsx`: the invaders game (keyboard and touch).
 - `src/utils/wakeServers.js`: wakes up the demos' sleeping servers (`wakeUrl` in `profile.js`).

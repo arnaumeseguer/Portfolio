@@ -26,7 +26,10 @@
       // The visitor's saved theme, before anything is drawn (see src/theme.jsx)
       try {
         const theme = localStorage.getItem('portfolio-theme')
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+        if (theme === 'dark') {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name="theme-color"]').content = '#000000'
+        }
       } catch {}
     </script>
   </head>

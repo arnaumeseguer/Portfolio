@@ -7,7 +7,7 @@ import ViewToggle from './ViewToggle'
 
 function TreeNode({ node, pathArr, depth, expandedPaths, onToggle, onOpenFile }) {
   const { simple } = useView()
-  const names = simple ? Object.keys(node.children) : sortedNames(node)
+  const names = (simple ? Object.keys(node.children) : sortedNames(node)).filter((n) => !node.children[n].hidden)
   return (
     <ul className="list-none m-0 p-0">
       {names.map((name) => {

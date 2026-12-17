@@ -13,7 +13,7 @@ import { wakeServers } from './utils/wakeServers'
 export default function App() {
   const { lang } = useLanguage()
   const { simple } = useView()
-  const fsRoot = useMemo(() => buildFs(lang), [lang])
+  const fsRoot = useMemo(() => buildFs(lang, simple), [lang, simple])
   const [expandedPaths, setExpandedPaths] = useState(new Set())
   // Nothing open on first load, so visitors land on the landing page.
   const [tabs, setTabs] = useState([])

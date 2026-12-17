@@ -18,7 +18,7 @@ export const projectId = (p) => `project-${p.file.replace(/\.md$/, '')}`
 //   section  it's already in the Home tab, under this id: the menu takes the visitor there
 //   view     it isn't, so this page of components/SimplePage.jsx shows it in a tab
 // The simple view lists them in this order; the code view sorts them by name.
-export function buildFs(lang) {
+export function buildFs(lang, simple) {
   const t = ui[lang]
 
   // The label of a Markdown file is its "# Title", unless another one is given.
@@ -60,6 +60,12 @@ export function buildFs(lang) {
   // kind: 'game' makes the editor render the game instead of text content.
   children['game.world'] = { type: 'file', kind: 'game', label: t.gameName }
   children['README.md'] = textFile('README.md', { view: 'how' })
+
+  // Hidden files, as in Linux: only the terminal's ls shows them, and only in the code view.
+  // `run` is what the terminal does with ./name (see SCRIPTS in Terminal.jsx).
+  if (!simple) {
+    children['.toggle-theme.sh'] = textFile('toggle-theme.sh', { hidden: true, run: 'toggleTheme' })
+  }
 
   return { type: 'dir', children }
 }

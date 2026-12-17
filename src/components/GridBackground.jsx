@@ -8,7 +8,7 @@ const SPEED = 7.5 // pixels per second
 // to the same light wherever it is; on white the effect is so small that it isn't needed.
 const THEMES = {
   dark: { page: [0, 0, 0], line: [0.149, 0.153, 0.184], curve: 1 / 1.8 }, // #000000, #26272f
-  light: { page: [1, 1, 1], line: [0.8, 0.808, 0.847], curve: 1 }, // #ffffff, #ccced8
+  light: { page: [1, 1, 1], line: [0.69, 0.698, 0.741], curve: 1 }, // #ffffff, #b0b2bd
 }
 
 // Two triangles that cover the whole canvas: all the drawing is in the fragment shader.

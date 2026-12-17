@@ -4,6 +4,7 @@ import Hint, { useHint } from './Hint'
 import { landing } from '../data/landing'
 import { profile } from '../data/profile'
 import { LANGS, useLanguage } from '../i18n'
+import { useTheme } from '../theme'
 import { useView } from '../view'
 import { getNode, sortedNames, expandAncestors, resolvePath } from '../utils/fsHelpers'
 
@@ -22,6 +23,7 @@ export default function Terminal({
 }) {
   const { lang, setLang, t } = useLanguage()
   const { simple } = useView()
+  const { theme, toggleTheme } = useTheme()
   // `key` lines are looked up when drawn, so the welcome follows the language
   const [lines, setLines] = useState([{ key: 'welcome', cls: 'text-dim' }])
   const [open, setOpen] = useState(false) // folded until the visitor opens it
@@ -54,6 +56,14 @@ export default function Terminal({
     if (open) inputRef.current?.focus()
   }, [open])
 
+  // What each executable file does (`run` in filesystem.js)
+  const SCRIPTS = {
+    toggleTheme() {
+      toggleTheme()
+      print(theme === 'light' ? t.darkTheme : t.lightTheme, 'text-dim')
+    },
+  }
+
   function print(text, cls) {
     setLines((prev) => [...prev, { text, cls }])
   }
@@ -67,7 +77,26 @@ export default function Terminal({
     const trimmed = raw.trim()
     if (!trimmed) return
 
-    const [cmd, rawArg] = trimmed.split(/\s+/)
+    const [cmd, ...args] = trimmed.split(/\s+/)
+
+    // ./script.sh: like in a real shell, files only run with their path
+    if (cmd.includes('/')) {
+      const file = getNode(fsRoot, resolvePath(currentPath, cmd))
+      if (!file) {
+        print(`no such file or directory: ${cmd}`, 'text-rust')
+        // The dot of a hidden file is easy to miss: ./name.sh instead of ./.name.sh
+        const withDot = cmd.replace(/([^/]+)$/, '.$1')
+        if (getNode(fsRoot, resolvePath(currentPath, withDot))?.run) print(`${t.term.didYouMean} ${withDot}`, 'text-dim')
+      } else if (!file.run) {
+        print(`permission denied: ${cmd}`, 'text-rust')
+      } else {
+        SCRIPTS[file.run]()
+      }
+      return
+    }
+
+    // ls -a, ls -la...: the options are accepted, though hidden files are always listed
+    const rawArg = cmd === 'ls' ? args.find((a) => !a.startsWith('-')) : args[0]
     // tab completion appends '/' to folders, so accept "cd projects/"
     const arg = rawArg && rawArg !== '/' ? rawArg.replace(/\/+$/, '') : rawArg
     const path = resolvePath(currentPath, arg)
@@ -88,7 +117,11 @@ export default function Terminal({
           print('(empty)', 'text-dim')
           break
         }
-        print(names.map((n) => (target.children[n].type === 'dir' ? n + '/' : n)).join('   '))
+        const items = names.map((n) => {
+          const { type, hidden } = target.children[n]
+          return { text: type === 'dir' ? n + '/' : n, hidden }
+        })
+        setLines((prev) => [...prev, { items }])
         break
       }
       case 'cd': {
@@ -132,7 +165,9 @@ export default function Terminal({
         } else if (target.type === 'dir') {
           print(`open: ${arg}: Is a directory`, 'text-rust')
         } else {
-          onOpenFile(path)
+          // a hidden file isn't for the editor: it opens in a window, like with cat
+          if (target.hidden) onCatFile(path)
+          else onOpenFile(path)
         }
         break
       }
@@ -169,7 +204,15 @@ export default function Terminal({
       // completing the command name
       partial = input.trim()
       before = leading
-      candidates = COMMANDS.filter((c) => c.startsWith(partial)).map((c) => ({ text: c, suffix: ' ' }))
+      if (partial.startsWith('./')) {
+        // ./ completes to the executable files of this folder
+        const { children } = getNode(fsRoot, currentPath)
+        candidates = Object.keys(children)
+          .filter((n) => children[n].run && n.startsWith(partial.slice(2)))
+          .map((n) => ({ text: `./${n}`, suffix: ' ' }))
+      } else {
+        candidates = COMMANDS.filter((c) => c.startsWith(partial)).map((c) => ({ text: c, suffix: ' ' }))
+      }
     } else {
       const cmd = tokens.find(Boolean)
       const dirNode = getNode(fsRoot, currentPath)
@@ -177,7 +220,7 @@ export default function Terminal({
       before = input.slice(0, input.length - partial.length)
       if (!ARG_KINDS[cmd] || !dirNode.children) return
       candidates = sortedNames(dirNode)
-        .filter((n) => n.startsWith(partial))
+        .filter((n) => n.startsWith(partial) && (!dirNode.children[n].hidden || partial.startsWith('.')))
         .map((n) => ({ name: n, isDir: dirNode.children[n].type === 'dir' }))
         .filter(({ isDir }) => (ARG_KINDS[cmd] === 'dir' ? isDir : !isDir))
         .map(({ name, isDir }) => ({ text: name, suffix: isDir ? '/' : ' ' }))
@@ -276,7 +319,16 @@ export default function Terminal({
       <div ref={outputRef} className={`${open ? '' : 'hidden'} flex-1 overflow-y-auto px-3 py-2 text-[12.5px] leading-relaxed`}>
         {lines.map((l, i) => (
           <div key={i} className={`whitespace-pre-wrap break-words ${l.cls || ''}`}>
-            {l.key ? t.term[l.key] : l.text}
+            {l.items
+              ? l.items.map(({ text, hidden }, j) => (
+                  <span key={text} className={hidden ? 'opacity-50' : ''}>
+                    {j > 0 && '   '}
+                    {text}
+                  </span>
+                ))
+              : l.key
+                ? t.term[l.key]
+                : l.text}
           </div>
         ))}
       </div>

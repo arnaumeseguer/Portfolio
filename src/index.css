@@ -11,6 +11,7 @@
   --raised: 27 28 34;
   --card: 11 11 14;
   --border: 38 39 47;
+  --grid: 38 39 47;
   --ink: 215 218 224;
   --dim: 118 123 138;
   --faint: 69 72 84;
@@ -31,6 +32,7 @@
   --raised: 236 236 241;
   --card: 252 252 253;
   --border: 218 219 227;
+  --grid: 176 178 189;
   --ink: 0 0 0;
   --dim: 0 0 0;
   --faint: 0 0 0;
@@ -63,6 +65,12 @@ html[data-view='simple'] body {
   font-family: 'Instrument Sans', system-ui, sans-serif;
 }
 
+/* The fade between themes (see theme.jsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
 /* A project card that the menu has just taken the visitor to */
 .lit {
   animation: lit 2s ease-out;
@@ -83,8 +91,8 @@ html[data-view='simple'] body {
 .grid-still {
   background:
     radial-gradient(ellipse at center, transparent 20%, rgb(var(--app)) 75%),
-    linear-gradient(to right, rgb(var(--border)) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(to bottom, rgb(var(--border)) 1px, transparent 1px) 0 0 / 44px 44px;
+    linear-gradient(to right, rgb(var(--grid)) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(to bottom, rgb(var(--grid)) 1px, transparent 1px) 0 0 / 44px 44px;
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
