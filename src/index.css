@@ -12,11 +12,6 @@ body {
   font-family: 'Instrument Sans', system-ui, sans-serif;
 }
 
-/* The windows that `cat` opens, in the code view */
-pre {
-  font-family: inherit;
-}
-
 /* The simple view swaps the programmer's font for an everyday one (see view.jsx). */
 html[data-view='simple'] body {
   font-family: 'Instrument Sans', system-ui, sans-serif;

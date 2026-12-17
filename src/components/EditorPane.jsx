@@ -13,7 +13,7 @@ function FileView({ id, content }) {
   return (
     // One row per line, so the numbers stay aligned when a long line wraps.
     <div ref={scrollRef} className="h-full overflow-y-auto">
-      <div className="relative min-h-full py-3.5 text-[13.5px] leading-6">
+      <div className="relative min-h-full py-3.5 font-mono text-[13.5px] leading-6">
         <div className="absolute inset-y-0 left-0 w-11 border-r border-border" aria-hidden="true" />
         {lines.map((line, i) => (
           <div key={i} className="relative flex">

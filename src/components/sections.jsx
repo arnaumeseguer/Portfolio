@@ -24,7 +24,7 @@ function Section({ id, command, title, children }) {
   return (
     <section id={id} className={`${PAGE} py-14`}>
       {!simple && (
-        <p className="text-[12.5px]" aria-hidden="true">
+        <p className="font-mono text-[12.5px]" aria-hidden="true">
           <span className="text-sage">guest@portfolio</span>
           <span className="text-dim">:~$ {command}</span>
         </p>
