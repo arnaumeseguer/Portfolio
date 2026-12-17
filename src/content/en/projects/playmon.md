@@ -21,4 +21,4 @@ A streaming platform for films and series, built by a team of three as our DAM f
 
 [Open live demo](playmon.web) [Source code](https://github.com/arnaumeseguer/Projecte-Playmon)
 
-> You need to create an account to get in.
+> You can browse the catalogue without an account. To play something, you need to create one.

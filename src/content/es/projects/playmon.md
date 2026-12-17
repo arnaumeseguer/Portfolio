@@ -21,4 +21,4 @@ Una plataforma de películas y series en streaming, hecha entre tres compañeros
 
 [Abrir la demo](playmon.web) [Código fuente](https://github.com/arnaumeseguer/Projecte-Playmon)
 
-> Hay que crear una cuenta para entrar.
+> Puedes mirar el catálogo sin cuenta. Para reproducir hay que crear una.

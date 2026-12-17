@@ -21,4 +21,4 @@ Una plataforma de pel·lícules i sèries en streaming, feta entre tres companys
 
 [Obre la demo](playmon.web) [Codi font](https://github.com/arnaumeseguer/Projecte-Playmon)
 
-> Cal crear un compte per entrar-hi.
+> Pots mirar el catàleg sense compte. Per reproduir cal crear-ne un.
