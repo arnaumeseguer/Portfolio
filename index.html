@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-view="simple" data-theme="light">
+<html lang="en" data-view="simple" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,14 +27,14 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Arnau Meseguer, junior developer, Java and web" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#000000" />
     <script>
       // The visitor's saved theme, before anything is drawn (see src/theme.jsx)
       try {
         const theme = localStorage.getItem('portfolio-theme')
-        if (theme === 'dark') {
-          document.documentElement.dataset.theme = 'dark'
-          document.querySelector('meta[name="theme-color"]').content = '#000000'
+        if (theme === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#ffffff'
         }
       } catch {}
     </script>

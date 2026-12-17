@@ -64,7 +64,7 @@ algú obre la demo, ja està despert o li falta poc.
 ### Idioma, tema i memòria
 
 - **Idioma**: el que s'hagi triat abans; si no, el del navegador; si no està disponible, anglès.
-- **Tema**: clar per defecte, o fosc. Tota la pàgina es fon de l'un a l'altre.
+- **Tema**: fosc per defecte, o clar. Tota la pàgina es fon de l'un a l'altre.
 - **El que es guarda** al navegador: l'idioma, el tema, els avisos tancats i el rècord del joc.
 - Cada pàgina recorda per on anava mentre no es recarregui la web.
 

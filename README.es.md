@@ -65,7 +65,7 @@ alguien abre la demo, ya está despierta o le falta poco.
 ### Idioma, tema y memoria
 
 - **Idioma**: el que se haya elegido antes; si no, el del navegador; si no está disponible, inglés.
-- **Tema**: claro por defecto, u oscuro. Toda la página se funde de uno a otro.
+- **Tema**: oscuro por defecto, o claro. Toda la página se funde de uno a otro.
 - **Lo que se guarda** en el navegador: el idioma, el tema, los avisos cerrados y el récord del juego.
 - Cada página recuerda por dónde iba mientras no se recargue la web.
 
