@@ -5,12 +5,10 @@ import {
   AboutSection,
   ContactSection,
   ExperienceSection,
-  PAGE,
-  PRIMARY,
   ProjectsSection,
-  SECONDARY,
   SkillsSection,
 } from './sections'
+import { PAGE, PRIMARY, SECONDARY } from './styles'
 import { landing } from '../data/landing'
 import { profile } from '../data/profile'
 import { useLanguage } from '../i18n'

@@ -22,7 +22,7 @@ function FileView({ id, content }) {
             </span>
             <span
               className={`min-w-0 max-w-[90ch] flex-1 whitespace-pre-wrap break-words px-4 ${
-                line.startsWith('#') ? 'font-semibold text-gold' : line.startsWith('>') ? 'text-dim' : ''
+                line.startsWith('#') ? 'font-semibold text-gold' : /^[><]/.test(line) ? 'text-dim' : ''
               }`}
             >
               {line ? linkify(line) : '\u00a0'}

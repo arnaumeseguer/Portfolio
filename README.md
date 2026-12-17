@@ -23,17 +23,26 @@ in Vercel; it auto-detects Vite and needs no extra config.
 
 ## Where to change things
 
-- `src/data/profile.js`: contact, skills, experience and **projects**. The
-  landing page and the file explorer both read from here.
-- `src/data/landing.js`: the landing page text, in the three languages.
-- `src/data/ui.js`: buttons, headings, terminal and game messages.
-- `src/data/filesystem.js`: builds the virtual files from the data above.
+- `src/content/`: **the texts**, one folder per language. They're real files: the
+  code view shows them as they are, and the simple view and Home show them
+  converted, like an editor's Markdown preview.
+- `src/data/profile.js`: your name, the CV and the list of projects.
+- `src/data/landing.js`: the first screen of Home.
+- `src/data/ui.js`: buttons, terminal and game messages.
+
+### What the Markdown files can use
+
+`# Title`, `## Subtitle`, `- list`, `> note`, `**bold**`, `[link](address)` and
+`<details>` with a `<summary>` for a part that opens and closes. Besides:
+
+- a line with only `` `code` `` pieces becomes tags
+- a line with only links becomes buttons; `[Open](playmon.web)` opens that file
+- a line with only `![description](/picture.png)` is a picture from `public/`
 
 ### Add a project
 
-Copy a block in `projects` (`src/data/profile.js`) and change it. It appears on
-the landing page and as a file inside `projects/`. For a screenshot, put the
-picture in `public/` and set `image: '/name.png'`.
+Write `projects/name.md` in each folder of `src/content` (without a translation,
+the English one is used) and add it to `projects` in `src/data/profile.js`.
 
 ### Show a live site
 
@@ -52,6 +61,7 @@ Replace `public/cv-arnau-meseguer.pdf`.
 - `src/view.jsx`: the simple view, where every visit starts, and the code view.
 - `src/components/LandingPage.jsx`: the Home tab.
 - `src/components/sections.jsx`: the blocks it's made of (projects, about, contact...).
+- `src/components/Markdown.jsx` and `src/utils/markdown.js`: the converter.
 - `src/components/SimplePage.jsx`: a file in the simple view, drawn with those blocks.
 - `src/components/TabBar.jsx`: Home, open files and the language switcher.
 - `src/components/Sidebar.jsx`: the file tree.

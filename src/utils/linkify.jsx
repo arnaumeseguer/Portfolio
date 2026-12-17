@@ -1,4 +1,4 @@
-const PATTERN = /(https?:\/\/[^\s<>"]+|[\w.+-]+@[\w-]+\.[\w.-]+\w)/g
+const PATTERN = /(https?:\/\/[^\s<>"()]+|[\w.+-]+@[\w-]+\.[\w.-]+\w)/g
 
 // Turns web addresses and emails inside plain text into clickable links.
 export function linkify(text) {
