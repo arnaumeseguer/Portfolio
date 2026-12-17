@@ -9,7 +9,12 @@ html, body, #root {
 
 body {
   background: #000000; /* matches bg-app, so there's no white flash before the fade from black */
-  font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+}
+
+/* The windows that `cat` opens, in the code view */
+pre {
+  font-family: inherit;
 }
 
 /* The simple view swaps the programmer's font for an everyday one (see view.jsx). */
