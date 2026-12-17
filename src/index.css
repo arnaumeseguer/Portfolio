@@ -31,9 +31,9 @@
   --raised: 236 236 241;
   --card: 252 252 253;
   --border: 218 219 227;
-  --ink: 26 27 33;
-  --dim: 93 97 112;
-  --faint: 164 168 182;
+  --ink: 0 0 0;
+  --dim: 0 0 0;
+  --faint: 0 0 0;
   --gold: 240 138 0;
   --gold-text: 178 84 0;
   --gold-light: 255 159 26;
@@ -42,6 +42,10 @@
   --rust: 192 54 43;
   --scrollbar: 198 200 210;
   --scrollbar-hover: 164 168 182;
+}
+/* No gray text on white: the see-through shades of ink (text-ink/85...) are plain black too. */
+:root[data-theme='light'] [class*='text-ink/'] {
+  color: rgb(var(--ink));
 }
 
 html, body, #root {
