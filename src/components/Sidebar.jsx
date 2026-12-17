@@ -85,7 +85,7 @@ export default function Sidebar({ fsRoot, expandedPaths, onToggle, onOpenFile, m
           onOpenFile={onOpenFile}
         />
         {/* on big screens this button is in the top bar */}
-        <ViewToggle className="mx-3 mt-4 rounded border border-border px-3 py-2 flex md:hidden" />
+        <ViewToggle className="mx-3 mt-4 flex rounded border border-border px-3 py-2 transition-colors hover:border-gold md:hidden" />
       </div>
     </aside>
   )

@@ -155,8 +155,8 @@ function CopyButton({ text }) {
   return (
     <button
       type="button"
-      className={`inline-flex items-center gap-1.5 rounded border border-border px-2 py-0.5 text-[12px] hover:border-dim ${
-        copied ? 'text-sage' : 'text-dim hover:text-ink'
+      className={`inline-flex items-center gap-1.5 rounded border border-border px-2 py-0.5 text-[12px] transition-colors hover:border-gold ${
+        copied ? 'text-sage' : 'text-dim hover:text-gold'
       }`}
       onClick={copy}
     >
