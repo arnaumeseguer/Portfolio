@@ -13,7 +13,7 @@ export default function SimplePage({ id, view }) {
   const scrollRef = useScrollMemory(id)
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <GridBackground className="opacity-60" />
+      <GridBackground strength={0.6} />
       <div ref={scrollRef} className="relative h-full overflow-y-auto">
         <Page />
       </div>

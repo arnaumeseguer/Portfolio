@@ -1,5 +1,6 @@
 import { Download, Gamepad2, Mail } from 'lucide-react'
 import GridBackground from './GridBackground'
+import ScrollCue from './ScrollCue'
 import {
   AboutSection,
   ContactSection,
@@ -31,7 +32,7 @@ export default function LandingPage({ onOpenFile, target, onReached }) {
   return (
     <div className="absolute inset-0 overflow-hidden">
       {/* grid stays put; content scrolls over it */}
-      <GridBackground className="opacity-60" />
+      <GridBackground strength={0.6} />
 
       <div ref={scrollRef} className="relative h-full overflow-y-auto [container-type:inline-size]">
         <section
@@ -88,6 +89,8 @@ export default function LandingPage({ onOpenFile, target, onReached }) {
           <ContactSection />
         </div>
       </div>
+
+      <ScrollCue scrollRef={scrollRef} onClick={() => scrollTo('projects')} />
     </div>
   )
 }

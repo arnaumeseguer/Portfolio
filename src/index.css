@@ -8,7 +8,7 @@ html, body, #root {
 }
 
 body {
-  background: #000000; /* matches bg-app, so there's no white flash before the loader mounts */
+  background: #000000; /* matches bg-app, so there's no white flash before the fade from black */
   font-family: 'Fira Code', Consolas, 'Courier New', monospace;
 }
 
@@ -26,19 +26,19 @@ html[data-view='simple'] body {
   100% { box-shadow: 0 0 0 2px transparent; }
 }
 
-/* Grid behind the loading screen and the Home tab. The lines are drawn in GridBackground.jsx;
-   here a still layer on top fades them to black toward the edges. */
-.bg-grid {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
+/* The arrow of the "more below" sign (ScrollCue.jsx) */
+@keyframes nudge {
+  0%, 100% { transform: translateY(-2px); }
+  50% { transform: translateY(3px); }
 }
-.bg-grid::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center, transparent 20%, #000000 75%);
+
+/* Still version of the background grid, for browsers that can't use the graphics card.
+   The moving one is drawn on top of it (see GridBackground.jsx). */
+.grid-still {
+  background:
+    radial-gradient(ellipse at center, transparent 20%, #000000 75%),
+    linear-gradient(to right, #26272f 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(to bottom, #26272f 1px, transparent 1px) 0 0 / 44px 44px;
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
