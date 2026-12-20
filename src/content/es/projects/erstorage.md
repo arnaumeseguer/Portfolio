@@ -2,6 +2,8 @@
 
 Un gestor de archivos personal en la nube: carpetas, subidas con progreso en directo, cuotas de espacio y una demo para invitados sin registro.
 
+![ERStorage con carpetas y archivos, y el espacio que se ha usado](/projects/erstorage.jpg)
+
 - Guardas tus archivos en internet, ordenados en carpetas, y los abres desde cualquier ordenador.
 - Cada persona tiene su espacio privado, con un límite para que nunca se llene.
 - Se puede probar sin cuenta: tienes un espacio para ti durante una hora, y después se borra.

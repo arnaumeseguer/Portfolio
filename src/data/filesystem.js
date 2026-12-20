@@ -59,7 +59,7 @@ export function buildFs(lang, simple) {
 
   // kind: 'game' makes the editor render the game instead of text content.
   children['game.world'] = { type: 'file', kind: 'game', label: t.gameName }
-  children['README.md'] = textFile('README.md', { view: 'how' })
+  children['README.md'] = textFile('README.md', { label: t.howItWorks, view: 'how' })
 
   // Hidden files, as in Linux: only the terminal's ls shows them, and only in the code view.
   // `run` is what the terminal does with ./name (see SCRIPTS in Terminal.jsx).

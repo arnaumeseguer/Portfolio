@@ -19,6 +19,6 @@ Una plataforma de pel·lícules i sèries en streaming, feta entre tres companys
 
 `Python` `Flask` `SQLAlchemy` `PostgreSQL` `Stripe` `React`
 
-[Obre la demo](playmon.web) [Codi font](https://github.com/arnaumeseguer/Projecte-Playmon)
+[Obre la demo](playmon.web) [Codi de la web](https://github.com/arnaumeseguer/Projecte-Playmon) [Codi del servidor](https://github.com/arnaumeseguer/ProjectePlaymon_Server)
 
 > Pots mirar el catàleg sense compte. Per reproduir cal crear-ne un.

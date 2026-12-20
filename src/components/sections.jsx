@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Check, Copy, FileText } from 'lucide-react'
+import { Check, Copy, FileText, Github } from 'lucide-react'
 import { readContent } from '../data/content'
 import { projectId } from '../data/filesystem'
-import { projects } from '../data/profile'
+import { profile, projects } from '../data/profile'
 import { useLanguage } from '../i18n'
 import { splitTitle } from '../utils/markdown'
 import { useView } from '../view'
@@ -44,7 +44,24 @@ function FileSection({ id, file, className = '' }) {
 
 export const AboutSection = () => <FileSection id="about" file="about.md" />
 
-export const HowItWorksSection = () => <FileSection id="how" file="README.md" />
+// The README of the repository, with a button to see it in GitHub.
+export function HowItWorksSection() {
+  const { t } = useLanguage()
+  return (
+    <>
+      <FileSection
+        id="how"
+        file="README.md"
+        className="[&>h3]:text-[19px] [&>h3]:mt-5 [&>h3:first-child]:mt-0 [&>h4]:mt-2"
+      />
+      <p className={`${PAGE} -mt-4 pb-14`}>
+        <a className={SECONDARY} href={profile.repoUrl} target="_blank" rel="noreferrer">
+          <Github size={15} /> {t.seeOnGithub}
+        </a>
+      </p>
+    </>
+  )
+}
 
 // Its subtitles are the entries, and the line under each one says where and when.
 export const ExperienceSection = () => (

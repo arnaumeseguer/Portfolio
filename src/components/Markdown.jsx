@@ -61,14 +61,38 @@ function Paragraph({ text, onOpenFile, dir }) {
     )
   }
   if (only('image')) {
+    // 16:10, like a laptop screen. The fixed shape keeps the page still while they load, so the
+    // menu's jumps land where they should.
     return pieces.map((p) => (
-      <img key={p.href} src={p.href} alt={p.text} loading="lazy" className="w-full rounded border border-border" />
+      <img
+        key={p.href}
+        src={p.href}
+        alt={p.text}
+        loading="lazy"
+        className="aspect-[16/10] w-full max-w-[860px] rounded border border-border object-cover object-top"
+      />
     ))
   }
   return (
     <p className="max-w-[72ch]">
       <Inline text={text} onOpenFile={onOpenFile} dir={dir} />
     </p>
+  )
+}
+
+function List({ items, ...context }) {
+  return (
+    <ul className="max-w-[80ch] space-y-2.5">
+      {items.map((item) => (
+        <li key={item.text} className="flex gap-3">
+          <span className="text-dim" aria-hidden="true">•</span>
+          <div className="space-y-2.5">
+            <Inline text={item.text} {...context} />
+            {item.items.length > 0 && <List items={item.items} {...context} />}
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -83,21 +107,12 @@ export default function Markdown({ blocks, onOpenFile, dir = [], Heading = 'h3',
     <div className={`flex flex-col gap-4 leading-relaxed ${className}`}>
       {blocks.map((block, i) => {
         switch (block.type) {
-          case 'heading':
-            return <Heading key={i} className="font-semibold text-ink">{block.text}</Heading>
+          case 'heading': {
+            const Tag = block.level > 2 && Heading === 'h3' ? 'h4' : Heading
+            return <Tag key={i} className="font-semibold text-ink">{block.text}</Tag>
+          }
           case 'list':
-            return (
-              <ul key={i} className="max-w-[80ch] space-y-2.5">
-                {block.items.map((item) => (
-                  <li key={item} className="flex gap-3">
-                    <span className="text-dim" aria-hidden="true">•</span>
-                    <span>
-                      <Inline text={item} {...context} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )
+            return <List key={i} items={block.items} {...context} />
           case 'quote':
             return (
               <p key={i} className="max-w-[72ch] border-l-2 border-border pl-3 text-[12.5px] text-dim">

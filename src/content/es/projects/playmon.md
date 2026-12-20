@@ -19,6 +19,6 @@ Una plataforma de películas y series en streaming, hecha entre tres compañeros
 
 `Python` `Flask` `SQLAlchemy` `PostgreSQL` `Stripe` `React`
 
-[Abrir la demo](playmon.web) [Código fuente](https://github.com/arnaumeseguer/Projecte-Playmon)
+[Abrir la demo](playmon.web) [Código de la web](https://github.com/arnaumeseguer/Projecte-Playmon) [Código del servidor](https://github.com/arnaumeseguer/ProjectePlaymon_Server)
 
 > Puedes mirar el catálogo sin cuenta. Para reproducir hay que crear una.

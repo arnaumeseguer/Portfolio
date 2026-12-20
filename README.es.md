@@ -49,6 +49,6 @@ Los archivos `.web` abren la web del proyecto en un `iframe`, dentro de una pest
 
 ### Idioma, tema y memoria
 
-- **Idioma**: el que se haya elegido antes; si no, el del navegador; si no está disponible, inglés.
+- **Idioma**: el de la dirección (`/ca`, `/es` o `/en`); si no, el que se haya elegido antes; si no, el del navegador; si no está disponible, inglés.
 - **Lo que se guarda** en el navegador: el idioma, el tema, los avisos cerrados y el récord del juego.
 - Cada página recuerda por dónde iba mientras no se recargue la web.

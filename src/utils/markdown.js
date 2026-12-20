@@ -29,11 +29,18 @@ export function parseMarkdown(source) {
         if (summary) i++
         blocks.push({ type: 'details', summary: summary?.[1] ?? '', blocks: readBlocks('</details>') })
       } else if (line.startsWith('- ')) {
+        // Each item is { text, items }: a "- " with spaces before it goes inside the item above.
         const items = []
+        let last
         while (i < lines.length && lines[i].trim()) {
           const item = lines[i].trim()
-          if (item.startsWith('- ')) items.push(item.slice(2))
-          else items[items.length - 1] += ` ${item}` // an item that goes on in the next line
+          if (item.startsWith('- ')) {
+            last = { text: item.slice(2), items: [] }
+            const inside = items.length && /^\s/.test(lines[i])
+            ;(inside ? items[items.length - 1].items : items).push(last)
+          } else {
+            last.text += ` ${item}` // an item that goes on in the next line
+          }
           i++
         }
         blocks.push({ type: 'list', items })
@@ -72,8 +79,10 @@ export function parseInline(text) {
   return pieces
 }
 
-// Separates the "# Title" that opens a file from the rest of its blocks.
+// Separates the "# Title" of a file from the blocks after it. What's before the title, like the
+// links of the README to its other languages, is left out.
 export function splitTitle(source) {
-  const [first, ...rest] = parseMarkdown(source)
-  return first?.type === 'heading' ? { title: first.text, blocks: rest } : { title: '', blocks: first ? [first, ...rest] : [] }
+  const blocks = parseMarkdown(source)
+  const at = blocks.findIndex((b) => b.type === 'heading' && b.level === 1)
+  return at < 0 ? { title: '', blocks } : { title: blocks[at].text, blocks: blocks.slice(at + 1) }
 }

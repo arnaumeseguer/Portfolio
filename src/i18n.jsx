@@ -4,9 +4,11 @@ import { ui } from './data/ui'
 export const LANGS = ['en', 'ca', 'es']
 const STORAGE_KEY = 'portfolio-lang'
 
-// 1. the language the visitor chose before, 2. the first one of their browser's
-// languages that we have, 3. English.
+// 1. the one in the address (/en, /ca, /es), 2. the one the visitor chose before, 3. the first
+// one of their browser's languages that we have, 4. English.
 function detectLanguage() {
+  const inAddress = window.location.pathname.split('/')[1]
+  if (LANGS.includes(inAddress)) return inAddress
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (LANGS.includes(saved)) return saved
@@ -31,9 +33,11 @@ export function LanguageProvider({ children }) {
   }, [lang])
 
   const value = useMemo(() => {
-    // Only a choice made by the visitor is saved, never the detected language.
+    // Only a choice made by the visitor is saved and goes to the address, never the detected
+    // language: so the plain address opens in the language of whoever receives it.
     function setLang(next) {
       setLangState(next)
+      window.history.replaceState(null, '', `/${next}`)
       try {
         localStorage.setItem(STORAGE_KEY, next)
       } catch {

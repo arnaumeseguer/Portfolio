@@ -19,6 +19,6 @@ A streaming platform for films and series, built by a team of three as our DAM f
 
 `Python` `Flask` `SQLAlchemy` `PostgreSQL` `Stripe` `React`
 
-[Open live demo](playmon.web) [Source code](https://github.com/arnaumeseguer/Projecte-Playmon)
+[Open live demo](playmon.web) [Website code](https://github.com/arnaumeseguer/Projecte-Playmon) [Server code](https://github.com/arnaumeseguer/ProjectePlaymon_Server)
 
 > You can browse the catalogue without an account. To play something, you need to create one.

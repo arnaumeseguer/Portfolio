@@ -3,6 +3,10 @@
 export const ui = {
   en: {
     pageTitle: 'Arnau Meseguer · Junior developer',
+    pageDescription:
+      "Portfolio of Arnau Meseguer, junior developer (Java, Spring Boot, Angular, React). Projects, experience and contact.",
+    howItWorks: 'How this site works',
+    seeOnGithub: "See it on GitHub",
     language: 'Language',
     home: 'Home',
     viewSimple: 'Simple view',
@@ -77,6 +81,10 @@ clear          clear the terminal`,
 
   ca: {
     pageTitle: 'Arnau Meseguer · Programador júnior',
+    pageDescription:
+      "Portfolio d'Arnau Meseguer, programador júnior (Java, Spring Boot, Angular, React). Projectes, experiència i contacte.",
+    howItWorks: 'Com funciona esta web',
+    seeOnGithub: "Mira'l a GitHub",
     language: 'Idioma',
     home: 'Inici',
     viewSimple: 'Vista senzilla',
@@ -151,6 +159,10 @@ clear          neteja la terminal`,
 
   es: {
     pageTitle: 'Arnau Meseguer · Programador júnior',
+    pageDescription:
+      "Portfolio de Arnau Meseguer, programador júnior (Java, Spring Boot, Angular, React). Proyectos, experiencia y contacto.",
+    howItWorks: 'Cómo funciona esta web',
+    seeOnGithub: "Verlo en GitHub",
     language: 'Idioma',
     home: 'Inicio',
     viewSimple: 'Vista sencilla',

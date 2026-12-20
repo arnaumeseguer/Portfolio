@@ -6,6 +6,8 @@ export const profile = {
   // The PDF lives in the `public` folder; to update it, replace that file.
   // Set this to null to hide the CV button and cv.pdf.
   cvUrl: '/cv-arnau-meseguer.pdf',
+
+  repoUrl: 'https://github.com/arnaumeseguer/Portfolio',
 }
 
 // PROJECTS, in the order they appear in Home.

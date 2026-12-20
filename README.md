@@ -49,6 +49,6 @@ Els arxius `.web` obren la web del projecte en un `iframe`, dins d'una pestanya.
 
 ### Idioma, tema i memòria
 
-- **Idioma**: el que s'hagi triat abans; si no, el del navegador; si no està disponible, anglès.
+- **Idioma**: el de l'adreça (`/ca`, `/es` o `/en`); si no, el que s'hagi triat abans; si no, el del navegador; si no està disponible, anglès.
 - **El que es guarda** al navegador: l'idioma, el tema, els avisos tancats i el rècord del joc.
 - Cada pàgina recorda per on anava mentre no es recarregui la web.

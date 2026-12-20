@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-view="simple" data-theme="dark">
+<html lang="{{lang}}" data-view="simple" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,17 +10,22 @@
       rel="stylesheet"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Arnau Meseguer · Junior developer</title>
-    <!-- The one address that Google should show, out of all that lead here -->
-    <link rel="canonical" href="https://arnaumeseguer.com/" />
+    <!-- The {{…}} are filled in for each language: see vite.config.js -->
+    <title>{{title}}</title>
+    <!-- This page's own address, and the same page in each language for search engines -->
+    <link rel="canonical" href="https://arnaumeseguer.com/{{path}}" />
+    <link rel="alternate" hreflang="en" href="https://arnaumeseguer.com/en" />
+    <link rel="alternate" hreflang="ca" href="https://arnaumeseguer.com/ca" />
+    <link rel="alternate" hreflang="es" href="https://arnaumeseguer.com/es" />
+    <link rel="alternate" hreflang="x-default" href="https://arnaumeseguer.com/" />
     <meta
       name="description"
-      content="Portfolio of Arnau Meseguer, junior developer (Java, Spring Boot, Angular, React). Projects, experience and contact."
+      content="{{description}}"
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://arnaumeseguer.com/" />
-    <meta property="og:title" content="Arnau Meseguer · Junior developer" />
-    <meta property="og:description" content="Projects, experience and contact, inside a code editor with a working terminal." />
+    <meta property="og:url" content="https://arnaumeseguer.com/{{path}}" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
     <!-- The picture shown when the link is shared -->
     <meta property="og:image" content="https://arnaumeseguer.com/share.png" />
     <meta property="og:image:width" content="1200" />
@@ -38,6 +43,11 @@
         }
       } catch {}
     </script>
+    <!-- Vercel Web Analytics: it counts visits without cookies (see src/utils/analytics.js) -->
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments) }
+    </script>
+    <script defer src="/_vercel/insights/script.js" data-disable-auto-track="1"></script>
   </head>
   <body>
     <div id="root"></div>

@@ -2,6 +2,8 @@
 
 A personal cloud file manager: folders, uploads with live progress, storage quotas and a demo you can try without an account.
 
+![ERStorage with folders and files, and how much space is used](/projects/erstorage.jpg)
+
 - Keep your files on the internet, organised in folders, and open them from any computer.
 - Each person has their own private space, with a limit so it never fills up.
 - You can try it without an account: you get a space of your own for one hour, and then it’s deleted.

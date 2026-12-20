@@ -8,6 +8,7 @@ import EditorPane from './components/EditorPane'
 import Terminal from './components/Terminal'
 import FloatingWindow from './components/FloatingWindow'
 import { getNode } from './utils/fsHelpers'
+import { countPage } from './utils/analytics'
 import { wakeServers } from './utils/wakeServers'
 
 export default function App() {
@@ -27,6 +28,8 @@ export default function App() {
 
   // Free servers take a while to wake up, so they're called as soon as the site opens.
   useEffect(wakeServers, [])
+
+  useEffect(() => countPage(window.location.pathname), [])
 
   // Ctrl/Cmd+B folds the sidebar, like VS Code.
   useEffect(() => {
@@ -70,6 +73,7 @@ export default function App() {
   }
 
   function openFile(pathArr) {
+    countPage(`/${lang}/${pathArr.join('/')}`)
     const section = simple && getNode(fsRoot, pathArr)?.section
     if (section) {
       goHome(section)
