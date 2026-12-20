@@ -2,6 +2,8 @@
 
 Una plataforma de películas y series en streaming, hecha entre tres compañeros como proyecto final de DAM.
 
+![Página de inicio de Playmon: una película destacada y filas de películas por género](/projects/playmon.jpg)
+
 - Miras un catálogo de películas y series, buscas en él y ves vídeos en el navegador.
 - Puedes elegir un plan de suscripción. El pago es simulado: no se cobra dinero de verdad.
 - Hice un poco de todo, sobre todo lo que no se ve: las cuentas de los usuarios, los datos guardados y la conexión con el servicio de pago.

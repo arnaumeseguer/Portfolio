@@ -2,6 +2,8 @@
 
 A streaming platform for films and series, built by a team of three as our DAM final project.
 
+![Playmon home page: a featured film and rows of films by genre](/projects/playmon.jpg)
+
 - Browse a catalogue of films and series, search in it and watch videos in the browser.
 - You can choose a subscription plan. The payment is simulated: no real money is charged.
 - I worked on a bit of everything, mostly on what you don’t see: user accounts, stored data and the connection with the payment service.
