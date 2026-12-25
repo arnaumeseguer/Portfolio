@@ -22,6 +22,7 @@ export const projects = [
     demo: 'https://erstorage.arnaumeseguer.com',
     wakeUrl: 'https://erstorage-api.onrender.com/actuator/health',
   },
+  { file: 'gitdocs.md', featured: true, demo: 'https://gitdocs.arnaumeseguer.com' },
   { file: 'playmon.md', featured: true, demo: 'https://play-mon.vercel.app/' },
   { file: 'portfolio.md' },
   { file: 'wordpress.md' },

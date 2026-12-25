@@ -1,6 +1,6 @@
 {
   "languages": ["Java", "JavaScript", "TypeScript", "Python", "PHP", "SQL", "HTML", "CSS"],
-  "frameworks": ["Spring Boot", "Angular", "React", "Node.js", "Express", "Flask", "Tailwind CSS"],
+  "frameworks": ["Spring Boot", "Angular", "React", "Node.js", "Express", "Flask", "FastAPI", "Tailwind CSS"],
   "databases": ["PostgreSQL", "MySQL", "MongoDB", "SQLite"],
   "tools": ["Git", "Docker", "GitHub Actions", "Vercel", "Linux"]
 }

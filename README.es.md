@@ -13,11 +13,13 @@ Todo está en catalán, castellano e inglés.
   formación, las habilidades y el contacto.
 - **Proyectos**
   - **ERStorage**: gestor de archivos en la nube, con Spring Boot, Angular, PostgreSQL y Cloudflare R2.
+  - **GitDocs**: escribe con IA el README de un repositorio de GitHub, con React, FastAPI, PostgreSQL,
+    Groq y Gemini.
   - **Playmon**: plataforma de películas y series, proyecto final de DAM hecho entre tres compañeros,
     con React, Flask, PostgreSQL y Stripe en modo de prueba.
   - **Este portfolio**.
   - **Mantenimiento WordPress**: mi primer trabajo freelance.
-- **Demos**: ERStorage y Playmon se abren y se usan dentro del mismo portfolio.
+- **Demos**: ERStorage, GitDocs y Playmon se abren y se usan dentro del mismo portfolio.
 - **CV** en PDF, para verlo o descargarlo.
 - **Juego**: un "invaders".
 
