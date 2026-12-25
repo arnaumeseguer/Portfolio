@@ -19,7 +19,7 @@ export const projects = [
   {
     file: 'erstorage.md',
     featured: true,
-    demo: 'https://erstorage.vercel.app',
+    demo: 'https://erstorage.arnaumeseguer.com',
     wakeUrl: 'https://erstorage-api.onrender.com/actuator/health',
   },
   { file: 'playmon.md', featured: true, demo: 'https://play-mon.vercel.app/' },
